@@ -36,9 +36,9 @@ class DefaultData implements DataInterface
     /**
      * Set the data total size
      * @param array $data
-     */ 
+     */
     public function setDataSize($data)
-    {        
+    {
         if(empty($data)){
             $this->dataSize = sizeof($this->getData());
             return;
@@ -62,7 +62,7 @@ class DefaultData implements DataInterface
     {
         $data = [];
         $data = array_fill(0, 50,  [
-            'avatar' => '/paginator/assets/default.jpg',
+            'avatar' => $_ENV['APP_HOME'] . '/assets/default.jpg',
             'first_name' => 'Dummy Name',
             'email' => 'dummy@example.com',
             'address' =>[

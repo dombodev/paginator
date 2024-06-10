@@ -1,13 +1,14 @@
 <?php
 namespace Paginator\Api;
 
-use Paginator\Classes\Interfaces\DataInterface as DataInterface;
+use Paginator\Classes\Interfaces\DataInterface;
 
 class Database implements DataInterface
 {
-    private $database;
+    private $driver;
     private $host;
     private $database_name;
+    private $port;
     private $user;
     private $password;
     private $dsn;
@@ -19,12 +20,15 @@ class Database implements DataInterface
 
     public function __construct()
     {
-        $this->database = 'mysql';
-        $this->host = 'localhost';
-        $this->database_name = 'test_users';
-        $this->user = 'root';
-        $this->password = '';
-        $this->dsn = $this->database . ':host=' . $this->host . ';dbname=' . $this->database_name;
+        // var_dump($_ENV);
+        $this->driver = $_ENV['DB_CONNECTION_DRIVER']; // mysql
+        $this->host = $_ENV['DB_HOST'];
+        $this->database_name = $_ENV['DB_DATABASE'];
+        $this->user = $_ENV['DB_USER'];
+        $this->password = $_ENV['DB_PASSWORD'];
+        $this->port = $_ENV['DB_PORT'];
+
+        $this->dsn = $this->driver . ':dbname=' . $this->database_name . ';host=' . $this->host . ';port=' . $this->port . ';charset=utf8';
 
         // Set the DB connection
         $this->setConnection();
@@ -59,7 +63,7 @@ class Database implements DataInterface
     public function setData($data = [])
     {
         $this->data = $data;
-        
+
         if(empty($data)) {
             $this->data = $this->generateDatabaseData();
         }
@@ -81,7 +85,7 @@ class Database implements DataInterface
      * Set dataSize
      */
     public function setDataSize($data)
-    {        
+    {
         if(empty($data)){
             $this->dataSize = sizeof($this->getData());
             return;
@@ -95,7 +99,7 @@ class Database implements DataInterface
      */
     public function getDataSize()
     {
-        return $this->dataSize;        
+        return $this->dataSize;
     }
 
      /**
