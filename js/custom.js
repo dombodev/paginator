@@ -2,7 +2,7 @@ $(document).ready(function(){
     initDataCall();
 
     // Trigger dataSource change event
-    $("#dataSource").on('change', function () {  
+    $("#dataSource").on('change', function () {
         setDataSourceAndRedirect();
     });
 });
@@ -11,26 +11,31 @@ $(document).ready(function(){
 function restApiCall(){
         $.ajax({
             type: "GET",
-            url : "https://random-data-api.com/api/v2/users?size=88&response_type=json",
+            url : randomDataApiURL,
             dataType: "json",
             success: function (response) {
                 initiatePaginator(response);
             },
             error: function(jqXHR, status, error){
                 console.log(error);
-            }       
+            }
         });
 }
 
 // Collect our data from the API | local | database sources and fill the html DOM with the data
 function initiatePaginator(rawApiData){
     var currentUrl = ((new URL(document.location)));
-    var data = rawApiData !== undefined ? rawApiData : {}; // have|not initial data to send for preparation
-
+    var apiData = rawApiData !== undefined ? rawApiData : {}; // have|not initial data to send for preparation
+// console.log(currentUrl.searchParams.get('dataSource'));
+// console.log(apiHomeURL);
         $.ajax({
             type: "POST",
-            url: "/paginator/api/initPaginator.php",
-            data: {"ajaxData" : data, "ajaxDataSourceType" : currentUrl.searchParams.get('dataSource'), "ajaxCurrentUrl" : currentUrl.href },
+            url: apiHomeURL + "initPaginator.php",
+            data: {
+                "ajaxData" : apiData,
+                "ajaxDataSourceType" : currentUrl.searchParams.get('dataSource'),
+                "ajaxCurrentUrl" : currentUrl.href
+            },
             dataType: "json",
             success: function (initPaginatedDataSource) {
                 setContentHtmlDom(initPaginatedDataSource);
@@ -42,7 +47,7 @@ function initiatePaginator(rawApiData){
         });
 }
 
-// Dynamically create DOM structure based on the data source 
+// Dynamically create DOM structure based on the data source
 function setContentHtmlDom(initPaginatedDataSource){
     // Add the rows
     var row = $('.container .row').clone();
@@ -56,17 +61,17 @@ function setContentHtmlDom(initPaginatedDataSource){
             var col = $('.container .row .col').clone();
 
             $(element).append($(col.first()));
-        }  
+        }
     });
 
     // Fill the DOM with the data received
-    var offset = initPaginatedDataSource.current_page_images_offset;    
+    var offset = initPaginatedDataSource.current_page_images_offset;
     $('.container .row .col').each(function(index, element){
         if (initPaginatedDataSource.dataSource_data.length > (offset + index) ) {
-            $(element).find('.card img').attr('src', initPaginatedDataSource.dataSource_data[offset+index].avatar);
+            $(element).find('.card img').attr('src', assetsPath + initPaginatedDataSource.dataSource_data[offset+index].avatar);
             $(element).find('.card-body .card-title').text(initPaginatedDataSource.dataSource_data[offset+index].first_name);
             $(element).find('.card-body .card-text').text(initPaginatedDataSource.dataSource_data[offset+index].address.city + ', ' + initPaginatedDataSource.dataSource_data[offset+index].email);
-    
+
             if( $(element).find('.card-body .card-text').text().length > 25 ) {
                 var originText = $(element).find('.card-body .card-text').text();
                 var slicedText = $(element).find('.card-body .card-text').text().slice(0, 22)+'...';
@@ -81,16 +86,16 @@ function setContentHtmlDom(initPaginatedDataSource){
                         $(element).find('.card-body .card-text').text(slicedText);
                     }
                 );
-            }            
+            }
         }
     });
 }
 
 // Set the paginator section data, classes, active elements etc based on the data source obj and the current page
 function setPaginatorHtmlDom(paginatorArr){
-    var paginator = paginatorArr;    
-    
-    $('.pagination .page-item').each(function(index, element){  
+    var paginator = paginatorArr;
+
+    $('.pagination .page-item').each(function(index, element){
         // Show hide the > ...dots/current-page block in pagination
         if($(element).hasClass('iterator-block') ){
             if(paginator.current_page > 2){
@@ -102,20 +107,20 @@ function setPaginatorHtmlDom(paginatorArr){
         }
 
         $(element).find('#previous-page').attr('href', paginator.previous_page);
-        
+
         if($(element).data('activepage') == 1){
             $(element).children('.page-link').attr('href', paginator.get_page_1);
         }else if($(element).data('activepage') == 2){
             $(element).children('.page-link').attr('href', paginator.get_page_2);
-        }        
+        }
 
         if($(element).attr('data-activepage') == paginator.current_page){
             $(element).addClass('active');
         }
-        
+
         $(element).find('#next-page').attr('href', paginator.next_page);
 
-        $(element).find('#last-page').attr('href', paginator.last_page); 
+        $(element).find('#last-page').attr('href', paginator.last_page);
 
         $(element).find('#current-page').attr('href', paginator.get_page_current);
         $(element).find('#current-page').text(paginator.current_page);
@@ -141,7 +146,7 @@ function setPaginatorHtmlDom(paginatorArr){
 function initDataCall(){
     // Set the select->selected based on http-query param
     var urlParams = (new URL(document.location)).searchParams;
-    var urlDatasource = urlParams.get('dataSource');    
+    var urlDatasource = urlParams.get('dataSource');
     $('#dataSource').val(urlDatasource);
 
     if(urlDatasource != ''){
@@ -153,7 +158,7 @@ function initDataCall(){
             initiatePaginator();
         }
     }
-}   
+}
 
 function setDataSourceAndRedirect(){
     var currentUrl = new URL(window.location.href);
@@ -163,7 +168,7 @@ function setDataSourceAndRedirect(){
     if(selectedDatasource != ''){
         params.set('dataSource', selectedDatasource);
         currentUrl.search = params;
-    
+
         window.location.href = currentUrl;
     }
 }

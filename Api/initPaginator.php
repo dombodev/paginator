@@ -1,11 +1,23 @@
 <?php
-include_once(__DIR__.'/../config/ajax_common.php'); // required since it's ajax accessible hence __autoloader may not be triggered
+error_reporting(E_ALL);
+ini_set('display_errors', 1);
 
-use Paginator\Classes\DataSource as DataSource;
-use Paginator\Classes\Paginator as Paginator;
+require_once(__DIR__.'/../vendor/autoload.php');
+// include_once(__DIR__.'/../config/ajax_common.php'); // required since it's ajax accessible hence __autoloader may not be triggered
+
+$dotenv = Dotenv\Dotenv::createImmutable(__DIR__ . '/../');
+$dotenv->load();
+
+
+// use Paginator\Classes\DataSource as DataSource;
+// use Paginator\Classes\Paginator as Paginator;
+use Paginator\Classes\DataSource;
+use Paginator\Classes\Paginator;
 
 // Ajax data
 if(isset($_POST)){
+    // var_dump($_POST['ajaxDataSourceType']);
+
     $data = $_POST['ajaxData'] ?? [];
     $currentPageUrl = $_POST['ajaxCurrentUrl'];
     $dataSourceType = $_POST['ajaxDataSourceType'];
@@ -19,8 +31,8 @@ $paginator->setDataSourceData($data);
 $paginator->setCurrentPage($currentPageUrl);
 
 $response = [
-    'next_page' => $paginator->getNextPage(FALSE, $currentPageUrl),
-    'last_page' => $paginator->getNextPage(TRUE, $currentPageUrl),
+    'next_page' => $paginator->getNextPage($currentPageUrl, FALSE),
+    'last_page' => $paginator->getNextPage($currentPageUrl, TRUE),
     'current_page' => $paginator->getCurrentPage(),
     'previous_page' => $paginator->getPreviousPage($currentPageUrl),
     'get_page_1' => $paginator->getCurrentPage(1, $currentPageUrl, true),
@@ -29,7 +41,7 @@ $response = [
     'total_pages' => $paginator->getTotalPages(),
     'total_rows' => $paginator->getTotalRows(),
     'total_items_per_row' => $paginator->getTotalItemsPerRow(),
-    'total_items' => $paginator->getDataSourceDataSize(),    
+    'total_items' => $paginator->getDataSourceDataSize(),
     'current_page_images_offset' => $paginator->getCurrentPageImageOffset($currentPageUrl),
     'dataSource_type' => $paginator->getDataSourceType(),
     'dataSource_data' => $paginator->getDataSourceData()

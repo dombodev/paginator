@@ -6,7 +6,7 @@
 <h3 align="center">Data Paginator</h3>
 
   <p align="center">
-    Pagination for incoming data source. Multiple data source integrated : database, free rest api (https://random-data-api.com/) and random generated data. 
+    Pagination for incoming data source. Multiple data source integrated : database, free rest api (https://random-data-api.com/) and random generated data.
     <br />
   </p>
 </div>
@@ -24,10 +24,10 @@
     </li>
     <li>
       <a href="#getting-started">Getting Started</a>
-      <ul>        
+      <ul>
         <li><a href="#installation">Installation</a></li>
       </ul>
-    </li>    
+    </li>
     <li><a href="#contact">Contact</a></li>
     <li><a href="#acknowledgments">Acknowledgments</a></li>
   </ol>
@@ -56,23 +56,44 @@
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
-
-
 <!-- GETTING STARTED -->
 ## Getting Started
 
 The project is using core technologies. No external package manager | composer is being required. Just make sure you got the PHP and MySQL installed on your local machine, and you've got running server instance.
 
 ### Prerequisites
- <ul>        
+ <ul>
     <li><strong>PHP > 7.2</strong></li>
     <li><strong>MySQL > 8.0</strong></li>
   </ul>
 
 ### Installation
+1. **Clone the repository**: into your local machine server directory /paginator
+- [git clone [https://gitlab.com/dobodev/paginator.git]](git clone [https://gitlab.com/dobodev/paginator.git])
+2. **Navigate to the project directory**:
+- cd paginator
+3. Rename the file [.env.example] => [.env]
+4. Set the correct environment variables into the [.env] file
 
-1. Clone the repo   
-   https://github.com/DoychinBorisov84/paginator.git
+### localhost || VM
+## Requirements
+To run this project, you need to have the following installed on your system:
+
+- PHP 8.0^
+- MySQL 8^
+- Apache Web Server 2.3^
+
+**Database Setup**:
+- Use the .sql file into [/_mysql/*.sql] and hydrate your database
+
+**Install Prerequisites**
+
+**Serve the app**
+-- Run your local server in the app root directory
+
+### Dockerize (assuming the host machine has installed Docker Engine && || Docker Desktop)
+- **docker compose up --build**
+- *(default run setup): go to  http://localhost:8008/*
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
@@ -92,5 +113,5 @@ The project is using core technologies. No external package manager | composer i
 [Bootstrap.com]: https://img.shields.io/badge/Bootstrap-563D7C?style=for-the-badge&logo=bootstrap&logoColor=white
 [Bootstrap-url]: https://getbootstrap.com
 [JQuery.com]: https://img.shields.io/badge/jQuery-0769AD?style=for-the-badge&logo=jquery&logoColor=white
-[JQuery-url]: https://jquery.com 
+[JQuery-url]: https://jquery.com
 

@@ -1,0 +1,15 @@
+{
+    "autoload": {
+        "psr-4": {
+            "Paginator\\Classes\\": "Classes/",
+            "Paginator\\Classes\\Interfaces\\" : "Classes/Interfaces/",
+            "Paginator\\Api\\": "Api/"
+        },
+        "exclude-from-classmap": [
+            "Paginator/Api/initPaginator.php"
+        ]
+    },
+    "require": {
+        "vlucas/phpdotenv": "^5.6"
+    }
+}

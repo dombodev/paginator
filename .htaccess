@@ -1,0 +1,13 @@
+# Prevent directory listing
+Options -Indexes
+
+# Enable mod_rewrite
+RewriteEngine On
+
+# Allow access to assets directory
+RewriteCond %{REQUEST_URI} ^/assets/ [NC]
+RewriteRule ^ - [L]
+
+# Allow access to public
+RewriteCond %{REQUEST_URI} ^/public
+RewriteRule ^ - [L]

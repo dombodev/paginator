@@ -1,0 +1,7 @@
+.env
+phpstan.neon
+
+vendor/
+node_modules/
+.git/
+
