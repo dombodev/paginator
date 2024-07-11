@@ -62,7 +62,7 @@ class DefaultData implements DataInterface
     {
         $data = [];
         $data = array_fill(0, 50,  [
-            'avatar' => $_ENV['APP_HOME'] . '/assets/default.jpg',
+            'avatar' => $_ENV['APP_ASSETS_PATH'] . '/images/' . '/default.jpg',
             'first_name' => 'Dummy Name',
             'email' => 'dummy@example.com',
             'address' =>[
