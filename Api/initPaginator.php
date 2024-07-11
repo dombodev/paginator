@@ -16,9 +16,10 @@ use Paginator\Classes\Paginator;
 
 // Ajax data
 if(isset($_POST)){
-    // var_dump($_POST['ajaxDataSourceType']);
+    // var_dump(array_keys($_POST)); die();
+    // var_dump(json_decode($_POST['ajaxData']), true); die();
 
-    $data = $_POST['ajaxData'] ?? [];
+    $data = json_decode($_POST['ajaxData'], true) ?? [];
     $currentPageUrl = $_POST['ajaxCurrentUrl'];
     $dataSourceType = $_POST['ajaxDataSourceType'];
 }

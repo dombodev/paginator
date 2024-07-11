@@ -12,43 +12,45 @@ function restApiCall(){
         $.ajax({
             type: "GET",
             url : randomDataApiURL,
-            dataType: "json",
-            success: function (response) {
-                initiatePaginator(response);
-            },
-            error: function(jqXHR, status, error){
-                console.log(error);
-            }
+            dataType: "json"
+        })
+        .done( function (response) {
+            initiatePaginator(response);
+        })
+        .fail( function (jqXHR, textStatus, errorThrown) {
+            console.log( jqXHR, textStatus, errorThrown );
+        })
+        .always( function (jqXHR, textStatus) {
         });
 }
 
 // Collect our data from the API | local | database sources and fill the html DOM with the data
 function initiatePaginator(rawApiData){
     var currentUrl = ((new URL(document.location)));
-    var apiData = rawApiData !== undefined ? rawApiData : {}; // have|not initial data to send for preparation
-// console.log(currentUrl.searchParams.get('dataSource'));
-// console.log(apiHomeURL);
+    var apiData = rawApiData !== undefined ? rawApiData : {};
         $.ajax({
             type: "POST",
             url: apiHomeURL + "initPaginator.php",
             data: {
-                "ajaxData" : apiData,
+                "ajaxData" : JSON.stringify(apiData),
                 "ajaxDataSourceType" : currentUrl.searchParams.get('dataSource'),
                 "ajaxCurrentUrl" : currentUrl.href
-            },
-            dataType: "json",
-            success: function (initPaginatedDataSource) {
-                setContentHtmlDom(initPaginatedDataSource);
-                setPaginatorHtmlDom(initPaginatedDataSource);
-            },
-            error: function(jqXHR, response){
-                console.log(response, jqXHR);
             }
+        })
+        .done( function (initPaginatedDataSource) {
+            setContentHtmlDom(initPaginatedDataSource);
+            setPaginatorHtmlDom(initPaginatedDataSource);
+        })
+        .fail( function (jqXHR, response) {
+            console.log(response, jqXHR);
+        })
+        .always( function () {
         });
 }
 
 // Dynamically create DOM structure based on the data source
 function setContentHtmlDom(initPaginatedDataSource){
+    initPaginatedDataSource = JSON.parse(initPaginatedDataSource);
     // Add the rows
     var row = $('.container .row').clone();
     for(let i = 0; i < initPaginatedDataSource.total_rows - 1 ; i++){
@@ -68,7 +70,7 @@ function setContentHtmlDom(initPaginatedDataSource){
     var offset = initPaginatedDataSource.current_page_images_offset;
     $('.container .row .col').each(function(index, element){
         if (initPaginatedDataSource.dataSource_data.length > (offset + index) ) {
-            $(element).find('.card img').attr('src', assetsPath + initPaginatedDataSource.dataSource_data[offset+index].avatar);
+            $(element).find('.card img').attr('src', initPaginatedDataSource.dataSource_data[offset+index].avatar);
             $(element).find('.card-body .card-title').text(initPaginatedDataSource.dataSource_data[offset+index].first_name);
             $(element).find('.card-body .card-text').text(initPaginatedDataSource.dataSource_data[offset+index].address.city + ', ' + initPaginatedDataSource.dataSource_data[offset+index].email);
 

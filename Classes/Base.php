@@ -18,7 +18,7 @@ class Base
 
     /**
      * Checks if we got instance of the class created with public visibility
-     * 
+     *
      * @return self instance
      */
     public static function getInstance()
@@ -26,27 +26,30 @@ class Base
         if(!isset(self::$instance)){
             self::$instance = new Base();
         }
-        
+
         return self::$instance;
     }
 
     /**
      * Get our templates path directory
-     * 
+     *
      * @var $template name of the template
-     * 
+     *
      * @return string
      */
     public function getTemplatesPath(string $template = '')
     {
-        $templateDir = basename('../templates');
+        // var_dump($_ENV);
+        // $templateDir = basename('../resources/views');
+        $templateDir = $_ENV['APP_TEMPLATES_PATH'];
+        // var_dump($templateDir .'/'. $template . '.php');
         if(isset($template) && $template != ''){
             // Check if template exists
             $templateFile = $template . '.php';
+            // var_dump($templateDir .'/'. $templateFile);
             if(file_exists($templateDir .'/'. $templateFile)){
                 return $templateDir . '/' . $templateFile;
             }
-            
          return $templateDir;
         }
         return $templateDir;
@@ -54,14 +57,14 @@ class Base
 
     public function getAssetsPath()
     {
-        return 'assets';
+        return 'public/images';
     }
 
     public function getHome()
     {
         return '/paginator/index.php';
     }
-    
+
     /**
      * Autoload app classes
      */
