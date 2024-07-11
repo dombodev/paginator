@@ -113,6 +113,7 @@ class Database implements DataInterface
 
         foreach ($this->dbQuery($query_string)->fetchAll() as $row) {
             $row['address'] = json_decode($row['address']);
+            $row['avatar'] = $_ENV['APP_ASSETS_PATH'] . '/images/' . $row['avatar'];
             $data[] = $row;
         }
 

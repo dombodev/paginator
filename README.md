@@ -1,6 +1,6 @@
 <div align="center">
   <a href="https://github.com/DoychinBorisov84/paginator/">
-    <img src="assets/wrench_favicon.png" alt="Logo" width="80" height="80">
+    <img src="public/images/wrench_favicon.png" alt="Logo" width="80" height="80">
   </a>
 
 <h3 align="center">Data Paginator</h3>
@@ -36,13 +36,13 @@
 <!-- ABOUT THE PROJECT -->
 ## About The Project
 
-![Screenshot](samples/paginator_1.png)
+![Screenshot](public/images/samples/paginator_1.png)
 
-![Screenshot](samples/paginator_2.png)
+![Screenshot](public/images/samples/paginator_2.png)
 
-![Screenshot](samples/paginator_3.png)
+![Screenshot](public/images/samples/paginator_3.png)
 
-![Screenshot](samples/paginator_4.png)
+![Screenshot](public/images/samples/paginator_4.png)
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
