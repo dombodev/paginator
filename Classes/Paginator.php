@@ -1,17 +1,15 @@
 <?php
-namespace Paginator\Classes;
 
-use Paginator\Classes\DataSource as DataSource;
-/**
- * Paginator class
- *
- */
+namespace Classes;
+
+use Classes\DataSource;
+
 class Paginator
 {
-    private $items_per_page = 12; // ?dynamic | user input
-    private $items_per_row = 4; // ?dynamic | user input
-    private $current_page;
-    private $dataSource;
+    private int $items_per_page = 12; // ?dynamic | user input
+    private int $items_per_row = 4; // ?dynamic | user input
+    private ?int $current_page;
+    private mixed $dataSource;
 
     public function __construct(DataSource $dataSource)
     {
@@ -20,37 +18,38 @@ class Paginator
 
     /**
      * Set Datasource $dataSource
+     * @param mixed $dataSource
+     * @return void
      */
-    public function setDataSource($dataSource)
+    public function setDataSource(mixed $dataSource): void
     {
         $this->dataSource = $dataSource;
     }
 
     /**
      * Set dataSource data
-     *
-     * @param array $data based on the passed [] of data when creating
+     * @param array<string|mixed> $data
+     * @return void
      */
-    public function setDataSourceData(array $data)
+    public function setDataSourceData(array $data): void
     {
         $this->dataSource->getSource()->setData($data);
     }
 
     /**
      * Get data from the initialized DataSource
-     * @return array
+     * @return array<string|mixed>
      */
-    public function getDataSourceData() : array
+    public function getDataSourceData(): array
     {
         return $this->dataSource->getSource()->getData();
     }
 
     /**
      * Get Initialized DataSource [] size
-     *
      * @return int
      */
-    public function getDataSourceDataSize() : int
+    public function getDataSourceDataSize(): int
     {
         return $this->dataSource->getSource()->getDataSize();
     }
@@ -67,81 +66,79 @@ class Paginator
 
     /**
      * Get previous page class
+     * @return string
      */
-    public function getPreviousPageClass()
+    public function getPreviousPageClass(): string
     {
         return $this->getCurrentPage() <= 1 ? 'disabled' : '';
     }
 
     /**
      * Get next page class
+     * @return string
      */
-    public function getNextPageClass()
+    public function getNextPageClass(): string
     {
         return $this->getCurrentPage() >= $this->getTotalPages() ? "disabled" : "";
     }
 
     /**
-     *  Get last page class
+     * Get last page class
+     * @return string
      */
-    public function getLastPageClass()
+    public function getLastPageClass(): string
     {
         return $this->getCurrentPage() >= $this->getTotalPages() ? "link-danger" : "";
     }
 
     /**
      * Get total pages based on the items loaded
-     *
-     * @return float|int
-     */
-    public function getTotalPages()
+     * @return int
+    */
+    public function getTotalPages(): int
     {
-        return ceil($this->getDataSourceDataSize() / $this->items_per_page);
+        return (int) ceil($this->getDataSourceDataSize() / $this->items_per_page);
     }
 
     /**
      *
      * Get total rows per page
-     *
-     * @return float|int
+     * @return float
      */
-    public function getTotalRows()
+    public function getTotalRows(): float
     {
         return ceil($this->items_per_page / $this->items_per_row);
     }
 
     /**
      * Get items per row
-     *
      * @return int
      */
-    public function getTotalItemsPerRow() : int
+    public function getTotalItemsPerRow(): int
     {
         return $this->items_per_row;
     }
 
     /**
      * Set current page based on the http request parameters
-     *
      * @param string $currentPageUrl
+     * @return int|null
      */
-    public function setCurrentPage($currentPageUrl)
+    public function setCurrentPage(string $currentPageUrl): ?int
     {
         $parsedUrlArr = parse_url($currentPageUrl);
 
         $legalQueryParameters = $this->sanitizeGetParams($parsedUrlArr);
         // Unvalid one|many http query parameters
-        if(!$legalQueryParameters){
-            $this->current_page = null;
-            return null;  // illegal value -> set default
-            die();
+        if (!$legalQueryParameters) {
+            return $this->current_page = null;
         }
 
         $this->current_page =  $legalQueryParameters['page'] ?? 1; // default page if missing http query param
 
-        if($this->current_page >= $this->getTotalPages()){
+        if ($this->current_page >= $this->getTotalPages()) {
             $this->current_page = $this->getTotalPages(); // max page value
-        }elseif ($this->current_page <= 0) {
+        } elseif ($this->current_page <= 0) {
             $this->current_page =  1; // min page value
         }
 
@@ -150,37 +147,42 @@ class Paginator
 
     /**
      * Get current | min/max page
-     *
-     * @param bool $pageNum - specific page, @param string $currentPageUrl, @param bool $parseAsUrl - whether to parse
-     *
+     * @param int $exactPageNum - whether to set exact page
+     * @param string $currentPageUrl
+     * @param bool $parseAsUrl - whether to parse
      * @return int|string|null
      */
-    public function getCurrentPage($exactPageNum = false, $currentPageUrl = '', $parseAsUrl = false)
-    {
-        if(is_null($this->current_page)){
+    public function getCurrentPage(
+        int $exactPageNum = 0,
+        string $currentPageUrl = '',
+        bool $parseAsUrl = false
+    ): int|string|null {
+        if (is_null($this->current_page)) {
             return null;
-            die;
         }
 
-        if($parseAsUrl && strlen($currentPageUrl) > 0){
+        if ($parseAsUrl && strlen($currentPageUrl) > 0) {
             $parsedUrlArr = parse_url($currentPageUrl);
             parse_str($parsedUrlArr['query'], $httpQuery);
 
-            if($exactPageNum){
+            if ($exactPageNum > 0) {
                 $httpQuery['page'] = $exactPageNum;
-            }else{
-                $pageNow = $httpQuery['page'] ?? $this->getCurrentPage();
+            } else {
+                //  TODO fix logic for $pageNow
+                // $pageNow = $httpQuery['page'] ?? $this->getCurrentPage();
 
-                if($pageNow >= $this->getTotalPages()){
-                    $httpQuery['page'] = $this->getTotalPages();
-                }elseif($pageNow <= 1){
-                    $httpQuery['page'] = 1;
-                }else{
-                    $httpQuery['page'] = $pageNow;
-                }
+                // if ($pageNow >= $this->getTotalPages()) {
+                //     $httpQuery['page'] = $this->getTotalPages();
+                // } elseif ($pageNow <= 1) {
+                //     $httpQuery['page'] = 1;
+                // } else {
+                //     $httpQuery['page'] = $pageNow;
+                // }
+                $httpQuery['page'] = 1;
             }
+
             $parsedUrlArr['query'] = http_build_query($httpQuery);
-            $pageAsUrl = $parsedUrlArr['path'].'?'.$parsedUrlArr['query'];
+            $pageAsUrl = $parsedUrlArr['path'] . '?' . $parsedUrlArr['query'];
 
             return $pageAsUrl;
         }
@@ -190,25 +192,23 @@ class Paginator
 
      /**
      * Sanitize http query string
-     *
-     * @param array $parsedHttpUrl
-     *
-     * @return array|null
+     * @param array<string|int|mixed> $parsedHttpUrl
+     * @return array<null|mixed>
      */
-    public function sanitizeGetParams(array $parsedHttpUrl) : ?array
+    public function sanitizeGetParams(array $parsedHttpUrl): ?array
     {
         // Get the http-query url params as array
         parse_str($parsedHttpUrl['query'], $httpQuery);
 
         // List of allowed GET parameters to check against
-        $allowedGetParams = array('page', 'dataSource');
+        $allowedGetParams = ['page', 'dataSource'];
         $allowedGetParamsKeys = array_flip($allowedGetParams);
 
         $parameterSecured = [];
 
         foreach ($httpQuery as $parameter => $value) {
             // Unvalid http query param
-            if(!array_key_exists($parameter, $allowedGetParamsKeys)){
+            if (!array_key_exists($parameter, $allowedGetParamsKeys)) {
                 return null;
             }
 
@@ -220,9 +220,10 @@ class Paginator
             $parameterValidated[$parameter] = $this->validateGetParams($parameterSanitized);
 
             // Unvalid http query value
-            if($parameterValidated[$parameter] === false){
+            if ($parameterValidated[$parameter] === false) {
                 return null;
             }
+
             $parameterSecured[$parameter] = $parameterValidated[$parameter];
         }
 
@@ -231,24 +232,22 @@ class Paginator
 
     /**
      * Validate GET input
-     *
-     * @param array $parameter
-     *
-     * @return string
+     * @param array<string> $parameter
+     * @return float|string|bool
      */
-    public function validateGetParams($parameter)
+    public function validateGetParams(array $parameter): string|float|bool
     {
         $validatedParameters = [];
 
         // Validate http query params
         foreach ($parameter as $key => $value) {
-            if ($key == 'page'){
+            if ($key == 'page') {
                 $validatedParameters = filter_var($value, FILTER_VALIDATE_FLOAT);
-            }elseif ($key == 'dataSource'){
+            } elseif ($key == 'dataSource') {
                 $options = ['restapi', 'database', 'defaultData'];
 
                 $validatedParameters = $value;
-                if(!in_array($value, $options)){
+                if (!in_array($value, $options)) {
                     $validatedParameters = false;
                 }
             }
@@ -259,43 +258,43 @@ class Paginator
 
     /**
      * Get current images offset, based on the get page parameter
-     *
+     * @param string $currentPageUrl
      * @return float|int|null
      */
-    public function getCurrentPageImageOffset($currentPageUrl = '') {
+    public function getCurrentPageImageOffset(string $currentPageUrl = ''): float|int|null
+    {
 
-        if(is_null($this->getCurrentPage())){
+        if (is_null($this->getCurrentPage())) {
             return null;
-            die;
         }
 
         //Remove Not needed, keeping for the index.php currently
-        if(strlen($currentPageUrl) < 0){
+        if (strlen($currentPageUrl) === 0) {
             return $offset = (($this->getCurrentPage() * $this->items_per_page) - $this->items_per_page);
-        }else{
+        } else {
             $pageNow = $this->getCurrentPage();
 
             // Currently allowing -+ values over our real pages to be used => set min|max page based on the below
             $offset = ( ($pageNow * $this->items_per_page) - $this->items_per_page);
-            if($pageNow <= 0){
+            if ($pageNow <= 0) {
                 $offset = 0; // first item to start
-            }elseif($pageNow > $this->getTotalPages()){
+            } elseif ($pageNow > $this->getTotalPages()) {
                 $offset = ($this->getTotalPages() * $this->items_per_page) - $this->items_per_page;
             }
+
             return $offset;
         }
     }
 
     /**
      * Get previous page
-     *
+     * @param string $currentPageUrl
      * @return string|null
      */
-    public function getPreviousPage($currentPageUrl)
+    public function getPreviousPage(STRING $currentPageUrl): ?string
     {
-        if(is_null($this->getCurrentPage())){
+        if (is_null($this->getCurrentPage())) {
             return null;
-            die;
         }
 
         // Get the [query] from the current page url Send
@@ -303,31 +302,30 @@ class Paginator
         parse_str($parsedUrlArr['query'], $httpQuery);
 
         $pageNow = $this->getCurrentPage();
-        if($pageNow == 1){
+        if ($pageNow == 1) {
             return '#';
-        }elseif($pageNow >= $this->getTotalPages()){
+        } elseif ($pageNow >= $this->getTotalPages()) {
             $httpQuery['page'] = $this->getTotalPages() - 1;
-        }else{
+        } else {
             $httpQuery['page'] = $pageNow - 1;
         }
+
         $parsedUrlArr['query'] = http_build_query($httpQuery);
-        $previous_page = $parsedUrlArr['path'].'?'.$parsedUrlArr['query'];
+        $previous_page = $parsedUrlArr['path'] . '?' . $parsedUrlArr['query'];
 
         return $previous_page;
     }
 
     /**
      * Get next page
-     *
-     * @param bool $lastPage - true to return the last page, @param string $currentPageUrl - http query string
-     *
+     * @param string $currentPageUrl - http query string
+     * @param bool $lastPage - true to return the last page,
      * @return string|null
      */
-    public function getNextPage($currentPageUrl, $lastPage = false)
+    public function getNextPage(string $currentPageUrl, bool $lastPage = false)
     {
-        if(is_null($this->getCurrentPage())){
+        if (is_null($this->getCurrentPage())) {
             return null;
-            die;
         }
 
         // Get the [query] from the current page url Send
@@ -335,25 +333,23 @@ class Paginator
         parse_str($parsedUrlArr['query'], $httpQuery);
 
         $pageNow = $this->getCurrentPage();
-        if ($pageNow == $this->getTotalPages()){
+        if ($pageNow == $this->getTotalPages()) {
             return '#';
-        }elseif ($lastPage == true){
+        } elseif ($lastPage == true) {
             $httpQuery['page'] = $this->getTotalPages();
-        }
-        else {
+        } else {
             $httpQuery['page'] = $pageNow + 1;
 
-            if($pageNow >= $this->getTotalPages()){
+            if ($pageNow >= $this->getTotalPages()) {
                 $httpQuery['page'] = $this->getTotalPages();
-            }elseif ($pageNow < 1){
+            } elseif ($pageNow < 1) {
                 $httpQuery['page'] = 1;
             }
         }
 
         $parsedUrlArr['query'] = http_build_query($httpQuery);
-        $next_page = $parsedUrlArr['path'].'?'.$parsedUrlArr['query'];
+        $next_page = $parsedUrlArr['path'] . '?' . $parsedUrlArr['query'];
 
         return $next_page;
     }
-
 }
