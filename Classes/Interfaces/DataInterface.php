@@ -1,8 +1,11 @@
 <?php
-namespace Paginator\Classes\Interfaces;
+
+namespace Classes\Interfaces;
 
 interface DataInterface
 {
+    /**
+     * @return array<mixed>
+    */
     public function getData();
-
 }

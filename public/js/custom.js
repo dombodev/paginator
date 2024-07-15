@@ -68,7 +68,7 @@ function setContentHtmlDom(initPaginatedDataSource){
 
     // Fill the DOM with the data received
     var offset = initPaginatedDataSource.current_page_images_offset;
-    $('.container .row .col').each(function(index, element){
+    $('.container .row .col').each(function (index, element){
         if (initPaginatedDataSource.dataSource_data.length > (offset + index) ) {
             $(element).find('.card img').attr('src', initPaginatedDataSource.dataSource_data[offset+index].avatar);
             $(element).find('.card-body .card-title').text(initPaginatedDataSource.dataSource_data[offset+index].first_name);
