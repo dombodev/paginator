@@ -1,17 +1,21 @@
 <?php
-namespace Paginator\Api;
 
-use Paginator\Classes\Interfaces\DataInterface;
+namespace Api;
+
+use Classes\Interfaces\DataInterface;
 
 class Restapi implements DataInterface
 {
-    private $data;
-    private $dataSize;    
+    /** @var array<string|mixed> $data */
+    private array $data;
+    private int $dataSize;
 
      /**
       * Set data || generate default data & trigger to set dataSize
+      * @param array<string|mixed> $data
+      * @return void
      */
-    public function setData($data = [])
+    public function setData(array $data = []): void
     {
         $this->data = $data;
 
@@ -19,29 +23,35 @@ class Restapi implements DataInterface
         $this->setDataSize($data);
     }
 
-    public function getData()
+    /**
+     * Get the data
+     * @return array<string|mixed>
+     */
+    public function getData(): array
     {
         return $this->data;
     }
-    
+
     /**
      * Set the data total size
-     * @param array $data
-     */ 
-    public function setDataSize($data)
+     * @param array<string|mixed> $data
+     * @return void
+     */
+    public function setDataSize(array $data): void
     {
-        if(!$data){
+        if (!$data) {
             $this->dataSize = sizeof($this->getData());
             return;
         }
+
         $this->dataSize = sizeof($data);
     }
 
    /**
      * Get the data total size
-     * @return mixed
+     * @return int
      */
-    public function getDataSize()
+    public function getDataSize(): int
     {
         return $this->dataSize;
     }

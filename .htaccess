@@ -1,13 +1,34 @@
-# Prevent directory listing
+# Enable Rewrite Engine
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Rewrite to .php if the file exists,  Clean URLs (remove .php extension)
+    RewriteCond %{DOCUMENT_ROOT}/$1.php -f
+    RewriteRule ^([a-zA-Z0-9_-]+)$ $1.php [L,QSA]
+
+    # Redirect non-existent files to index.php
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteRule ^.*$ /index.php [L]
+</IfModule>
+
+# Deny directory listing
 Options -Indexes
 
-# Enable mod_rewrite
-RewriteEngine On
+# Block access to specific directories
+RewriteRule ^(private|Classes|config)/ - [F]
 
-# Allow access to assets directory
-RewriteCond %{REQUEST_URI} ^/assets/ [NC]
-RewriteRule ^ - [L]
+# Deny access to certain file types
+<FilesMatch "\.(ini|log|sh|sql|gitignore|env|htaccess|md|json|lock|yaml|xml|dist|neon|example|php~|phps|php5|php7|php8)$">
+    Require all denied
+</FilesMatch>
 
-# Allow access to public
-RewriteCond %{REQUEST_URI} ^/public
-RewriteRule ^ - [L]
+# Prevent accessing specific file
+<FilesMatch ^(Dockerfile)$>
+    Require all denied
+</FilesMatch>
+
+# Prevent accessing .htaccess file
+<Files .htaccess>
+    Require all denied
+</Files>

@@ -1,25 +1,31 @@
 <?php
-namespace Paginator\Classes;
+
+namespace Classes;
+
 /**
  * class DataSource - creating instances of our data source classes
  */
-class DataSource 
+class DataSource
 {
-    private $source; 
+    private mixed $source;
 
-    public function __construct($source)
+    public function __construct(string $source)
     {
         try {
-            $source = ucfirst($source);            
-            $class = "Paginator\\Api\\{$source}";
-            
+            $source = ucfirst($source);
+            $class = "Api\\{$source}";
+
             $this->source = new $class();
         } catch (\Throwable $th) {
-            echo 'Fail to create DataSource object of type: '. $source . ', ' . $th->getMessage();
+            echo 'Fail to create DataSource object of type: ' . $source . ', ' . $th->getMessage();
         }
     }
 
-    public function getSource()
+    /**
+     * Get our data source
+     * @return mixed
+     */
+    public function getSource(): mixed
     {
         return $this->source;
     }

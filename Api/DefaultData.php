@@ -1,22 +1,26 @@
 <?php
-namespace Paginator\Api;
 
-use Paginator\Classes\Interfaces\DataInterface as DataInterface;
+namespace Api;
+
+use Classes\Interfaces\DataInterface;
 
 class DefaultData implements DataInterface
 {
-    private $data;
+    /** @var array<string|mixed> $data */
+    private array $data;
 
-    private $dataSize;
+    private int $dataSize;
 
     /**
      * Set data || generate default data & trigger to set dataSize
+     * @param array<string|mixed> $data
+     * @return void
      */
-    public function setData($data = [])
+    public function setData(array $data = []): void
     {
         $this->data = $data;
 
-        if(empty($data)){
+        if (empty($data)) {
             $this->data = $this->generateDefaultData();
         }
 
@@ -26,46 +30,49 @@ class DefaultData implements DataInterface
 
     /**
      * Get the data
-     * @return array
+     * @return array<string|mixed>
      */
-    public function getData()
+    public function getData(): array
     {
         return $this->data;
     }
 
     /**
      * Set the data total size
-     * @param array $data
+     * @param array<string|mixed> $data
+     * @return void
      */
-    public function setDataSize($data)
+    public function setDataSize(array $data): void
     {
-        if(empty($data)){
+        if (empty($data)) {
             $this->dataSize = sizeof($this->getData());
             return;
         }
+
         $this->dataSize = sizeof($data);
     }
 
     /**
      * Get the data total size
-     * @return mixed
+     * @return int
      */
-    public function getDataSize()
+    public function getDataSize(): int
     {
         return $this->dataSize;
     }
 
     /**
      * Generate default data
+     * @return array<string|mixed>
      */
-    private function generateDefaultData()
+    private function generateDefaultData(): array
     {
         $data = [];
-        $data = array_fill(0, 50,  [
+        $data = array_fill(0, 50, [
             'avatar' => $_ENV['APP_ASSETS_PATH'] . '/images/' . '/default.jpg',
             'first_name' => 'Dummy Name',
             'email' => 'dummy@example.com',
-            'address' =>[
+            'address' => [
                 'country' => 'Dummy Country',
                 'city' => 'Dummy City',
             ]

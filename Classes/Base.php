@@ -1,12 +1,13 @@
 <?php
-namespace Paginator\Classes;
+
+namespace Classes;
 
 /**
  * Base class - Singleton Pattern
  */
 class Base
 {
-    private static $instance;
+    private static Base $instance;
 
     /**
      * Construct - private visibility to avoid creating instances outside our class
@@ -18,12 +19,11 @@ class Base
 
     /**
      * Checks if we got instance of the class created with public visibility
-     *
-     * @return self instance
+     * @return Base
      */
-    public static function getInstance()
+    public static function getInstance(): self
     {
-        if(!isset(self::$instance)){
+        if (!isset(self::$instance)) {
             self::$instance = new Base();
         }
 
@@ -32,59 +32,65 @@ class Base
 
     /**
      * Get our templates path directory
-     *
-     * @var $template name of the template
-     *
+     * @param string $template
      * @return string
      */
-    public function getTemplatesPath(string $template = '')
+    public function getTemplatesPath(string $template = ''): string
     {
-        // var_dump($_ENV);
-        // $templateDir = basename('../resources/views');
         $templateDir = $_ENV['APP_TEMPLATES_PATH'];
-        // var_dump($templateDir .'/'. $template . '.php');
-        if(isset($template) && $template != ''){
+        if ($template != '') {
             // Check if template exists
             $templateFile = $template . '.php';
             // var_dump($templateDir .'/'. $templateFile);
-            if(file_exists($templateDir .'/'. $templateFile)){
+            if (file_exists($templateDir . '/' . $templateFile)) {
                 return $templateDir . '/' . $templateFile;
             }
-         return $templateDir;
+
+            return $templateDir;
         }
+
         return $templateDir;
     }
 
-    public function getAssetsPath()
+    /**
+     * Get our assets path directory
+     * @return string
+     */
+    public function getAssetsPath(): string
     {
-        return 'public/images';
+        return $_ENV['APP_ASSETS_PATH'] . '/' . 'images';
     }
 
-    public function getHome()
+    /**
+     * Get our home path
+     * @return string
+     */
+    public function getHome(): string
     {
         return '/paginator/index.php';
     }
 
     /**
      * Autoload app classes
+     * @return void
      */
-    static protected function autoloadClasses()
+    protected static function autoloadClasses(): void
     {
         spl_autoload_register(function ($class) {
             $rootPath = $_SERVER['DOCUMENT_ROOT'] . 'paginator/';
             $dirs = array(
-                $rootPath.'classes/',
-                $rootPath.'api/',
-                $rootPath.'classes/interfaces/'
+                $rootPath . 'classes/',
+                $rootPath . 'api/',
+                $rootPath . 'classes/interfaces/'
             );
 
             foreach ($dirs as $dir) {
-                if (file_exists($dir.$class.'.php')){
+                if (file_exists($dir . $class . '.php')) {
                     require_once($dir . $class . '.php');
-                }else{
+                } else {
                     $namespaceAsArray = explode('\\', $class);
                     $theClass = end($namespaceAsArray) . '.php';
-                    if( file_exists( $dir . $theClass ) ){
+                    if (file_exists($dir . $theClass)) {
                         require_once($dir . $theClass);
                     }
                 }
