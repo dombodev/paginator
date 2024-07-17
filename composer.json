@@ -1,9 +1,20 @@
 {
+    "name": "dobodev/paginator",
+    "description": "Api Paginator",
+    "license": "MIT",
+    "type": "application",
+    "authors": [
+        {
+            "name": "Doychin Borisov",
+            "email": "doychin.borisov.dev@gmail.com"
+        }
+    ],
     "autoload": {
         "psr-4": {
             "Classes\\": "Classes/",
             "Classes\\Interfaces\\" : "Classes/Interfaces/",
-            "Api\\": "Api/"
+            "Api\\": "Api/",
+            "Tests\\": "tests/"
         },
         "exclude-from-classmap": [
             "Paginator/Api/initPaginator.php"
@@ -14,6 +25,7 @@
     },
     "require-dev": {
         "squizlabs/php_codesniffer": "^3.10",
-        "phpstan/phpstan": "^1.11"
+        "phpstan/phpstan": "^1.11",
+        "phpunit/phpunit": "^11.2"
     }
 }
