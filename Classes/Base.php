@@ -39,11 +39,11 @@ class Base
     {
         $templateDir = $_ENV['APP_TEMPLATES_PATH'];
         if ($template != '') {
+            $templateFile = "{$template}.php";
+
             // Check if template exists
-            $templateFile = $template . '.php';
-            // var_dump($templateDir .'/'. $templateFile);
-            if (file_exists($templateDir . '/' . $templateFile)) {
-                return $templateDir . '/' . $templateFile;
+            if (file_exists("{$templateDir}/{$templateFile}")) {
+                return "{$templateDir}/{$templateFile}";
             }
 
             return $templateDir;
@@ -67,7 +67,7 @@ class Base
      */
     public function getHome(): string
     {
-        return '/paginator/index.php';
+        return $_ENV['APP_HOME'];
     }
 
     /**
@@ -78,11 +78,11 @@ class Base
     {
         spl_autoload_register(function ($class) {
             $rootPath = $_SERVER['DOCUMENT_ROOT'] . 'paginator/';
-            $dirs = array(
+            $dirs = [
                 $rootPath . 'classes/',
                 $rootPath . 'api/',
                 $rootPath . 'classes/interfaces/'
-            );
+            ];
 
             foreach ($dirs as $dir) {
                 if (file_exists($dir . $class . '.php')) {

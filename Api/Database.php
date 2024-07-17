@@ -62,17 +62,6 @@ class Database implements DataInterface
     }
 
     /**
-     * Make database query
-     * @param string $query_string
-     * @param int $pdo_fetch_mode
-     * @return array|mixed
-     */
-    public function dbQuery(string $query_string, int $pdo_fetch_mode = \PDO::FETCH_ASSOC): mixed
-    {
-        return $this->connection->query($query_string, $pdo_fetch_mode);
-    }
-
-    /**
       * Set data || generate default data & trigger to set dataSize
       * @param array<string|mixed> $data
       * @return void
@@ -101,16 +90,15 @@ class Database implements DataInterface
     /**
      * Set dataSize
      * @param array<string|mixed> $data
-     * @return void
+     * @return int
      */
-    public function setDataSize(array $data): void
+    public function setDataSize(array $data): int
     {
         if (empty($data)) {
-            $this->dataSize = sizeof($this->getData());
-            return;
+            return $this->dataSize = sizeof($this->getData());
         }
 
-        $this->dataSize = sizeof($data);
+        return $this->dataSize = sizeof($data);
     }
 
     /**
@@ -126,12 +114,12 @@ class Database implements DataInterface
      * Generate default data
      * @return array<string|mixed>
      */
-    private function generateDatabaseData(): array
+    public function generateDatabaseData(): array
     {
         $data = [];
-        $query_string = "SELECT * FROM users";
+        $sqlQuery = "SELECT * FROM users";
 
-        foreach ($this->dbQuery($query_string)->fetchAll() as $row) {
+        foreach ($this->connection->query($sqlQuery)->fetchAll() as $row) {
             $row['address'] = json_decode($row['address']);
             $row['avatar'] = $_ENV['APP_ASSETS_PATH'] . '/images/' . $row['avatar'];
             $data[] = $row;

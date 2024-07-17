@@ -4,4 +4,6 @@ phpstan.neon
 vendor/
 node_modules/
 .git/
+.phpunit.cache/
+
 

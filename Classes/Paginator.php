@@ -18,10 +18,10 @@ class Paginator
 
     /**
      * Set Datasource $dataSource
-     * @param mixed $dataSource
+     * @param DataSource $dataSource
      * @return void
      */
-    public function setDataSource(mixed $dataSource): void
+    public function setDataSource(DataSource $dataSource): void
     {
         $this->dataSource = $dataSource;
     }
@@ -291,7 +291,7 @@ class Paginator
      * @param string $currentPageUrl
      * @return string|null
      */
-    public function getPreviousPage(STRING $currentPageUrl): ?string
+    public function getPreviousPage(string $currentPageUrl): ?string
     {
         if (is_null($this->getCurrentPage())) {
             return null;
