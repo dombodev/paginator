@@ -2,7 +2,7 @@
 
 ## Now
 
-UI refresh and cleanup, plan in `plans/ui-refresh.md`, branch `feature/ui-refresh`.
+UI refresh and cleanup, plan in `plans/ui-refresh.md`. Steps 1–4 and 6 are done.
 
 ## Done
 
@@ -11,12 +11,13 @@ UI refresh and cleanup, plan in `plans/ui-refresh.md`, branch `feature/ui-refres
 - A fresh clone starts with `cp .env.example .env && docker compose up --build`
   on port 8009; `ops/gate.sh` runs the checks (step 4).
 - REST API source moved to `randomuser.me`.
+- README rewritten with desktop and phone screenshots (step 6).
 
 ## Next
 
-1. README with new screenshots (step 6). Model: Sonnet, medium effort.
-   Opening line: "Do step 6 of docs/plans/ui-refresh.md."
-2. Step 5 (web root in `public/`, server-side page slice): each needs a yes.
+1. Step 5 (web root in `public/`, server-side page slice): each needs a yes,
+   see the open decisions in `plans/ui-refresh.md`. Model: Opus, medium effort.
+   Opening line: "Decide step 5 of docs/plans/ui-refresh.md."
 
 ## Parked
 

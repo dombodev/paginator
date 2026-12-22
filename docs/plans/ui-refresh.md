@@ -1,6 +1,6 @@
 # UI refresh and cleanup
 
-> Status: **In build**, steps 1–4 built · Branch: `feature/ui-refresh` · Written 2026-12-07
+> Status: **In build**, steps 1–4 and 6 built; step 5 open · Written 2026-12-07
 
 ## What
 
@@ -86,7 +86,7 @@ Each step is one commit (or a few), in this order.
 - Server returns only the current page instead of the whole dataset.
   Changes the JSON shape of `initPaginator.php` and the JS that reads it.
 
-### 6. README
+### 6. README (built)
 
 What it is, how to run it, new screenshots at phone and desktop width, and a
 short note on what was refreshed in 2026 and what is original.
