@@ -11,14 +11,9 @@ class DataSource
 
     public function __construct(string $source)
     {
-        try {
-            $source = ucfirst($source);
-            $class = "Api\\{$source}";
+        $class = 'Api\\' . ucfirst($source);
 
-            $this->source = new $class();
-        } catch (\Throwable $th) {
-            echo 'Fail to create DataSource object of type: ' . $source . ', ' . $th->getMessage();
-        }
+        $this->source = new $class();
     }
 
     /**

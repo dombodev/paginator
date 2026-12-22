@@ -165,21 +165,7 @@ class Paginator
             $parsedUrlArr = parse_url($currentPageUrl);
             parse_str($parsedUrlArr['query'], $httpQuery);
 
-            if ($exactPageNum > 0) {
-                $httpQuery['page'] = $exactPageNum;
-            } else {
-                //  TODO fix logic for $pageNow
-                // $pageNow = $httpQuery['page'] ?? $this->getCurrentPage();
-
-                // if ($pageNow >= $this->getTotalPages()) {
-                //     $httpQuery['page'] = $this->getTotalPages();
-                // } elseif ($pageNow <= 1) {
-                //     $httpQuery['page'] = 1;
-                // } else {
-                //     $httpQuery['page'] = $pageNow;
-                // }
-                $httpQuery['page'] = 1;
-            }
+            $httpQuery['page'] = $exactPageNum > 0 ? $exactPageNum : $this->current_page;
 
             $parsedUrlArr['query'] = http_build_query($httpQuery);
             $pageAsUrl = $parsedUrlArr['path'] . '?' . $parsedUrlArr['query'];
@@ -213,6 +199,11 @@ class Paginator
             }
 
             # TODO: create Validation|Sanitization class to handle the process, with error msg to display ...
+            // An array such as page[]=1 is not a value we accept
+            if (!is_string($value)) {
+                return null;
+            }
+
             // Sanitize
             $parameterSanitized[$parameter] = trim(htmlspecialchars($httpQuery[$parameter]));
 
@@ -233,16 +224,16 @@ class Paginator
     /**
      * Validate GET input
      * @param array<string> $parameter
-     * @return float|string|bool
+     * @return int|string|bool
      */
-    public function validateGetParams(array $parameter): string|float|bool
+    public function validateGetParams(array $parameter): int|string|bool
     {
         $validatedParameters = [];
 
         // Validate http query params
         foreach ($parameter as $key => $value) {
             if ($key == 'page') {
-                $validatedParameters = filter_var($value, FILTER_VALIDATE_FLOAT);
+                $validatedParameters = filter_var($value, FILTER_VALIDATE_INT);
             } elseif ($key == 'dataSource') {
                 $options = ['restapi', 'database', 'defaultData'];
 
