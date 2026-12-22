@@ -25,7 +25,6 @@ class Database implements DataInterface
 
     public function __construct()
     {
-        // var_dump($_ENV);
         $this->driver = $_ENV['DB_CONNECTION_DRIVER']; // mysql
         $this->host = $_ENV['DB_HOST'];
         $this->database_name = $_ENV['DB_DATABASE'];
@@ -50,15 +49,11 @@ class Database implements DataInterface
     /**
      * Set PDO connection
      * @return void
+     * @throws \PDOException when the database is unreachable
      */
     public function setConnection(): void
     {
-        try {
-            $this->connection = new \PDO($this->dsn, $this->user, $this->password, $this->pdo_options);
-        } catch (\PDOException $e) {
-            print "Database Connection Error: " . $e->getMessage();
-            die();
-        }
+        $this->connection = new \PDO($this->dsn, $this->user, $this->password, $this->pdo_options);
     }
 
     /**
@@ -121,7 +116,9 @@ class Database implements DataInterface
 
         foreach ($this->connection->query($sqlQuery)->fetchAll() as $row) {
             $row['address'] = json_decode($row['address']);
-            $row['avatar'] = $_ENV['APP_ASSETS_PATH'] . '/images/' . $row['avatar'];
+            $row['avatar'] = $row['avatar']
+                ? $_ENV['APP_ASSETS_PATH'] . '/images/' . $row['avatar']
+                : null;
             $data[] = $row;
         }
 

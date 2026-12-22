@@ -19,10 +19,14 @@
     <!-- Exclude specific sniffs -->
     <!-- <exclude name="Generic.PHP.LowerCaseConstant"/> -->
 
-    <!-- File extensions to check -->
-    <file>**/*.php</file>
-    <file>**/*.js</file>
-    <file>**/*.css</file>
+    <!-- What to check: phpcs takes paths, not glob patterns -->
+    <arg name="extensions" value="php,js,css"/>
+    <file>Api</file>
+    <file>Classes</file>
+    <file>config</file>
+    <file>public</file>
+    <file>resources</file>
+    <file>index.php</file>
 
     <!-- Ignore vendor and node_modules directories -->
     <exclude-pattern>*/vendor/*</exclude-pattern>

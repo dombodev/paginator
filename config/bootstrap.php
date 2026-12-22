@@ -3,7 +3,8 @@
 require __DIR__ . '/../vendor/autoload.php';
 
 $dotenv = Dotenv\Dotenv::createImmutable(__DIR__ . '/../');
-$dotenv->load();
+// The file is optional: Docker passes the same settings as environment variables
+$dotenv->safeLoad();
 
 // Dev environment error reporting
 if ($_ENV['APP_ENV'] === 'DEV') {

@@ -1,6 +1,3 @@
-// Stock pictures shared by every record; initials say more than the same face twelve times
-var genericAvatars = ['default.jpg', 'database_user.jpg', 'no_image.jpg'];
-
 $(document).ready(function () {
     initDataCall();
 });
@@ -15,7 +12,7 @@ function restApiCall()
         timeout: 10000
     })
     .done(function (response) {
-        initiatePaginator(response);
+        initiatePaginator(response.results || []);
     })
     .fail(function () {
         showError(
@@ -106,7 +103,7 @@ function setAvatar(tile, avatar, name, index)
         tile.empty().attr('aria-hidden', 'true').addClass('tint-' + tint).text(initials);
     };
 
-    if (!avatar || genericAvatars.includes(avatar.split('/').pop())) {
+    if (!avatar) {
         showInitials();
         return;
     }

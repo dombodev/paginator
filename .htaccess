@@ -16,7 +16,7 @@
 Options -Indexes
 
 # Block access to specific directories
-RewriteRule ^(private|Classes|config)/ - [F]
+RewriteRule ^(private|Classes|config|vendor|tests|docs|ops)/ - [F]
 
 # Deny access to certain file types
 <FilesMatch "\.(ini|log|sh|sql|gitignore|env|htaccess|md|json|lock|yaml|xml|dist|neon|example|php~|phps|php5|php7|php8)$">

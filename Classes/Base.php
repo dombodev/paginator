@@ -14,7 +14,6 @@ class Base
      */
     private function __construct()
     {
-        self::autoloadClasses();
     }
 
     /**
@@ -68,33 +67,5 @@ class Base
     public function getHome(): string
     {
         return $_ENV['APP_HOME'];
-    }
-
-    /**
-     * Autoload app classes
-     * @return void
-     */
-    protected static function autoloadClasses(): void
-    {
-        spl_autoload_register(function ($class) {
-            $rootPath = $_SERVER['DOCUMENT_ROOT'] . 'paginator/';
-            $dirs = [
-                $rootPath . 'classes/',
-                $rootPath . 'api/',
-                $rootPath . 'classes/interfaces/'
-            ];
-
-            foreach ($dirs as $dir) {
-                if (file_exists($dir . $class . '.php')) {
-                    require_once($dir . $class . '.php');
-                } else {
-                    $namespaceAsArray = explode('\\', $class);
-                    $theClass = end($namespaceAsArray) . '.php';
-                    if (file_exists($dir . $theClass)) {
-                        require_once($dir . $theClass);
-                    }
-                }
-            }
-        });
     }
 }
