@@ -8,17 +8,12 @@ services:
     image: api_php_apache
     container_name: api_php_apache_container
     restart: unless-stopped
-    environment:
-      - MYSQL_DATABASE=${MYSQL_DATABASE}
-      - MYSQL_USER=${MYSQL_USER}
-      - MYSQL_PASSWORD=${MYSQL_PASSWORD}
-      # - DB_CONNECTION=${DB_CONNECTION}
-      - DB_HOST=${DB_HOST}
-      - DB_PORT=${DB_PORT}
+    env_file: .env
     ports:
-      - 8008:80
+      - "${APP_PORT:-8009}:80"
     depends_on:
-      - mysql
+      mysql:
+        condition: service_healthy
     networks:
       - api_network
 
@@ -30,13 +25,19 @@ services:
     restart: unless-stopped
     environment:
       - MYSQL_ROOT_PASSWORD=${MYSQL_ROOT_PASSWORD}
-      - MYSQL_DATABASE=${MYSQL_DATABASE}
-      - MYSQL_USER=${MYSQL_USER}
-      - MYSQL_PASSWORD=${MYSQL_PASSWORD}
+      - MYSQL_DATABASE=${DB_DATABASE}
+      - MYSQL_USER=${DB_USER}
+      - MYSQL_PASSWORD=${DB_PASSWORD}
     # ports:
     #   - 3306:3306
     volumes:
       - mvc_rest_api_paginator_mysql:/var/lib/mysql
+    healthcheck:
+      # Over TCP, so the temporary server that loads the seed data does not count as ready
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u root -p$$MYSQL_ROOT_PASSWORD"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
     networks:
       - api_network
 

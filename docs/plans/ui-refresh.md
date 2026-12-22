@@ -1,6 +1,6 @@
 # UI refresh and cleanup
 
-> Status: **In build**, step 1 built · Branch: `feature/ui-refresh` · Written 2026-12-07
+> Status: **In build**, steps 1–4 built · Branch: `feature/ui-refresh` · Written 2026-12-07
 
 ## What
 
@@ -54,13 +54,13 @@ Each step is one commit (or a few), in this order.
 - Env values in the header are escaped with `json_encode`.
 - Views become plain PHP templates with HTML instead of echoed strings.
 
-### 2. Images and placeholders
+### 2. Images and placeholders (built)
 
 - Initials tiles from step 1 already replace `default.jpg`, `chart.jpg`,
   `database_user.jpg` and `no_image.jpg` on screen. Remove the files (unknown
   origin and licence) and the references in `DefaultData` and the seed SQL.
 
-### 3. Core bug fixes
+### 3. Core bug fixes (built)
 
 - Active page link points to page 1 (`Paginator::getCurrentPage`, the
   commented-out TODO block).
@@ -68,7 +68,7 @@ Each step is one commit (or a few), in this order.
 - Database connection failure prints text and dies; return a JSON error.
 - Remove the dead autoloader in `Base` (Composer already autoloads).
 
-### 4. Env, config, Docker — needs a yes before editing
+### 4. Env, config, Docker (built, except the Rest API source)
 
 - `.env.example`: one name per setting, matching what the code reads
   (`APP_ASSETS_PATH` is defined twice; `APP_ENV=development` never matches

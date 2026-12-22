@@ -23,19 +23,21 @@ RUN apt-get clean && rm -rf /var/lib/apt/lists/*
 RUN a2enmod rewrite
 
 # Install Composer
-# COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
+COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 
 # Set working directory
 WORKDIR /var/www/html
 
+# Install dependencies first, so a code change does not repeat the download
+COPY composer.json composer.lock ./
+RUN composer install --no-interaction --no-scripts --no-autoloader
+
 # Copy existing application directory contents
 COPY . .
+RUN composer dump-autoload
 
 # Copy custom Apache configuration file
 COPY ./_apache/apache_default.conf /etc/apache2/sites-available/000-default.conf
-
-# Install Laravel dependencies
-# RUN composer install
 
 # Ensure the storage and bootstrap cache directories have the correct permissions
 RUN chown -R www-data:www-data /var/www/html

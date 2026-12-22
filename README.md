@@ -92,8 +92,10 @@ To run this project, you need to have the following installed on your system:
 -- Run your local server in the app root directory
 
 ### Dockerize (assuming the host machine has installed Docker Engine && || Docker Desktop)
-- **docker compose up --build**
-- *(default run setup): go to  http://localhost:8008/*
+- `cp .env.example .env`
+- `docker compose up --build`
+- Go to http://localhost:8009/ (change `APP_PORT` in `.env` if the port is taken)
+- Quality checks: `./ops/gate.sh`
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
