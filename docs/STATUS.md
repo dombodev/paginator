@@ -10,13 +10,13 @@ UI refresh and cleanup, plan in `plans/ui-refresh.md`, branch `feature/ui-refres
 - Old images removed; paging and error-handling bugs fixed (steps 2–3).
 - A fresh clone starts with `cp .env.example .env && docker compose up --build`
   on port 8009; `ops/gate.sh` runs the checks (step 4).
+- REST API source moved to `randomuser.me`.
 
 ## Next
 
-1. Choose what replaces the dead REST API source, or drop it.
-2. README with new screenshots (step 6). Model: Sonnet, medium effort.
+1. README with new screenshots (step 6). Model: Sonnet, medium effort.
    Opening line: "Do step 6 of docs/plans/ui-refresh.md."
-3. Step 5 (web root in `public/`, server-side page slice): each needs a yes.
+2. Step 5 (web root in `public/`, server-side page slice): each needs a yes.
 
 ## Parked
 

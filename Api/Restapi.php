@@ -10,17 +10,39 @@ class Restapi implements DataInterface
     private array $data;
     private int $dataSize;
 
-     /**
-      * Set data || generate default data & trigger to set dataSize
-      * @param array<string|mixed> $data
-      * @return void
+    /**
+     * Set the records fetched by the browser from randomuser.me
+     * @param array<mixed> $data
+     * @return void
      */
     public function setData(array $data = []): void
     {
-        $this->data = $data;
+        $this->data = array_map(
+            [$this, 'normalizeRecord'],
+            array_values(array_filter($data, 'is_array'))
+        );
 
         // Set dataSize
-        $this->setDataSize($data);
+        $this->setDataSize($this->data);
+    }
+
+    /**
+     * Map a remote record to the shape every data source returns
+     * @param array<mixed> $record
+     * @return array<string, mixed>
+     */
+    private function normalizeRecord(array $record): array
+    {
+        return [
+            'first_name' => $record['name']['first'] ?? null,
+            'last_name' => $record['name']['last'] ?? null,
+            'email' => $record['email'] ?? null,
+            'avatar' => $record['picture']['large'] ?? null,
+            'address' => [
+                'city' => $record['location']['city'] ?? null,
+                'country' => $record['location']['country'] ?? null,
+            ],
+        ];
     }
 
     /**

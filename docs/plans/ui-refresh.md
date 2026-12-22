@@ -68,15 +68,15 @@ Each step is one commit (or a few), in this order.
 - Database connection failure prints text and dies; return a JSON error.
 - Remove the dead autoloader in `Base` (Composer already autoloads).
 
-### 4. Env, config, Docker (built, except the Rest API source)
+### 4. Env, config, Docker (built)
 
 - `.env.example`: one name per setting, matching what the code reads
   (`APP_ASSETS_PATH` is defined twice; `APP_ENV=development` never matches
   the `'DEV'` check; `DB_*` and `MYSQL_*` overlap; `APP_TEMPLATES_PATH` is
   required by `Base` but missing).
 - Dockerfile: run `composer install` so a fresh clone starts.
-- Replace the dead Rest API source: `random-data-api.com` no longer resolves
-  (checked 2026-12-22, its name servers refuse the query).
+- Replace the dead Rest API source with `randomuser.me` (built 2026-12-22):
+  `Restapi` maps its records to the shared shape.
 - Host port 8008 clashes with the `gender_names` project; make it a setting.
 
 ### 5. Architecture — each needs a yes
@@ -96,7 +96,7 @@ short note on what was refreshed in 2026 and what is original.
 | Decision | Options | Status |
 |---|---|---|
 | Visual direction | A "Directory" (light) · B "Console" (dark, shows paginator state) — see `mockups/ui-directions.html` | **Decided: B** (2026-12-22) |
-| Rest API source | Replace with another public user API · drop the source | Open — the current one is gone |
+| Rest API source | Replace with another public user API · drop the source | **Decided: randomuser.me** (2026-12-22) |
 | "Read more" | Remove · detail modal | Removed, as in mockup B; a modal can still be added |
 | Web root to `public/` | Yes · No | Open |
 | Server-side page slice | Yes · No | Open |

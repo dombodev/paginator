@@ -12,7 +12,7 @@ function restApiCall()
         timeout: 10000
     })
     .done(function (response) {
-        initiatePaginator(response);
+        initiatePaginator(response.results || []);
     })
     .fail(function () {
         showError(
