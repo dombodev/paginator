@@ -1,119 +1,71 @@
 <div align="center">
-  <a href="https://github.com/DoychinBorisov84/paginator/">
-    <img src="public/images/wrench_favicon.png" alt="Logo" width="80" height="80">
-  </a>
-
-<h3 align="center">Data Paginator</h3>
-
-  <p align="center">
-    Pagination for incoming data source. Multiple data source integrated : database, free rest api (https://randomuser.me/) and random generated data.
-    <br />
-  </p>
+  <img src="public/images/wrench_favicon.png" alt="" width="80" height="80">
+  <h1>Data Paginator</h1>
+  <p>One paginator, three data sources. Hand-written PHP, no framework.</p>
 </div>
 
+![The paginator on a desktop screen: page 2 of 8 of the REST API source](public/images/samples/desktop-rest-api.png)
 
-<!-- TABLE OF CONTENTS -->
-<details open>
-  <summary>Table of Contents</summary>
-  <ol>
-    <li>
-      <a href="#about-the-project">About The Project</a>
-      <ul>
-        <li><a href="#built-with">Built With</a></li>
-      </ul>
-    </li>
-    <li>
-      <a href="#getting-started">Getting Started</a>
-      <ul>
-        <li><a href="#installation">Installation</a></li>
-      </ul>
-    </li>
-    <li><a href="#contact">Contact</a></li>
-    <li><a href="#acknowledgments">Acknowledgments</a></li>
-  </ol>
+<p align="center">
+  <img src="public/images/samples/phone-database.png" alt="The paginator on a phone: page 2 of 9 of the database source" width="300">
+</p>
 
+## What it does
 
-<!-- ABOUT THE PROJECT -->
-## About The Project
+The same `Paginator` class pages through records from three sources, each behind
+one interface (`Classes/Interfaces/DataInterface.php`):
 
-![Screenshot](public/images/samples/paginator_1.png)
+| Source | Class | Records come from |
+|---|---|---|
+| REST API | `Api\Restapi` | [randomuser.me](https://randomuser.me/) |
+| Database | `Api\Database` | MySQL, seeded from `_mysql/` |
+| Default | `Api\DefaultData` | Dummy rows generated in PHP |
 
-![Screenshot](public/images/samples/paginator_2.png)
+A panel under the pagination prints what the class returned for the current page.
+The server currently returns the whole data set and the browser renders one page of it.
 
-![Screenshot](public/images/samples/paginator_3.png)
+**Built with:** PHP 8.2, MySQL, Bootstrap 5, jQuery, Docker.
 
-![Screenshot](public/images/samples/paginator_4.png)
+## Run it
 
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
+You need Docker with Compose.
 
+```bash
+git clone https://github.com/dombodev/paginator.git
+cd paginator
+cp .env.example .env
+docker compose up --build
+```
 
-### Built With
+Open http://localhost:8009/. If the port is taken, change `APP_PORT` in `.env`.
+The REST API source needs internet access.
 
-* [![PHP][PHP.net]][PHP-url]
-* [![MySQL][MySQL.com]][MySQL-url]
-* [![Bootstrap][Bootstrap.com]][Bootstrap-url]
-* [![JQuery][JQuery.com]][JQuery-url]
+### Without Docker
 
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
+You need PHP 8.2+, Composer, MySQL 8 and Apache.
 
-<!-- GETTING STARTED -->
-## Getting Started
+1. Run `composer install`.
+2. Create a database and import the `.sql` file from `_mysql/`.
+3. Copy `.env.example` to `.env`. Set the `DB_*` values and point
+   `APP_TEMPLATES_PATH` at your copy of `resources/views`.
+4. Serve the project directory as the web server's document root.
 
-The project is using core technologies. No external package manager | composer is being required. Just make sure you got the PHP and MySQL installed on your local machine, and you've got running server instance.
+## Quality checks
 
-### Prerequisites
- <ul>
-    <li><strong>PHP > 7.2</strong></li>
-    <li><strong>MySQL > 8.0</strong></li>
-  </ul>
+```bash
+./ops/gate.sh
+```
 
-### Installation
-1. **Clone the repository**: into your local machine server directory /paginator
-- [git clone [https://gitlab.com/dobodev/paginator.git]](git clone [https://gitlab.com/dobodev/paginator.git])
-2. **Navigate to the project directory**:
-- cd paginator
-3. Rename the file [.env.example] => [.env]
-4. Set the correct environment variables into the [.env] file
+Runs `composer audit`, PHP_CodeSniffer, PHPStan and PHPUnit inside the app image.
 
-### localhost || VM
-## Requirements
-To run this project, you need to have the following installed on your system:
+## Original work and the 2026 refresh
 
-- PHP 8.0^
-- MySQL 8^
-- Apache Web Server 2.3^
+The project dates from January 2023. The core is still that work: the data source
+strategy, the hand-written paginator and the AJAX flow between them.
 
-**Database Setup**:
-- Use the .sql file into [/_mysql/*.sql] and hydrate your database
+In 2026 it was refreshed around the core:
 
-**Install Prerequisites**
-
-**Serve the app**
--- Run your local server in the app root directory
-
-### Dockerize (assuming the host machine has installed Docker Engine && || Docker Desktop)
-- `cp .env.example .env`
-- `docker compose up --build`
-- Go to http://localhost:8009/ (change `APP_PORT` in `.env` if the port is taken)
-- Quality checks: `./ops/gate.sh`
-
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
-
-
-<!-- ACKNOWLEDGMENTS -->
-## Acknowledgments
-* <strong>Random User Generator</strong>: https://randomuser.me/
-
-<p align="right">(<a href="#readme-top">back to top</a>)</p>
-
-
-<!-- MARKDOWN LINKS & IMAGES -->
-[PHP.net]: https://img.shields.io/badge/php-%23777BB4.svg?style=for-the-badge&logo=php&logoColor=white
-[PHP-url]: https://www.php.net/
-[MySQL.com]: https://img.shields.io/badge/mysql-%2300f.svg?style=for-the-badge&logo=mysql&logoColor=white
-[MySQL-url]: https://www.mysql.com/
-[Bootstrap.com]: https://img.shields.io/badge/Bootstrap-563D7C?style=for-the-badge&logo=bootstrap&logoColor=white
-[Bootstrap-url]: https://getbootstrap.com
-[JQuery.com]: https://img.shields.io/badge/jQuery-0769AD?style=for-the-badge&logo=jquery&logoColor=white
-[JQuery-url]: https://jquery.com
-
+- a new responsive interface with loading, empty and error states;
+- fixes for paging and error-handling bugs;
+- a Docker setup that starts from a fresh clone, and updated dependencies;
+- randomuser.me in place of a REST API that no longer exists.
