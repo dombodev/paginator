@@ -26,7 +26,6 @@
     <file>config</file>
     <file>public</file>
     <file>resources</file>
-    <file>index.php</file>
 
     <!-- Ignore vendor and node_modules directories -->
     <exclude-pattern>*/vendor/*</exclude-pattern>

@@ -1,6 +1,7 @@
 # UI refresh and cleanup
 
-> Status: **In build**, steps 1–4 and 6 built; step 5 open · Written 2026-12-07
+> Status: **Built**, steps 1–6 · Branches: `feature/ui-refresh`, `docs/readme-refresh`,
+> `feature/public-webroot-page-slice` · Written 2026-12-07
 
 ## What
 
@@ -79,12 +80,19 @@ Each step is one commit (or a few), in this order.
   `Restapi` maps its records to the shared shape.
 - Host port 8008 clashes with the `gender_names` project; make it a setting.
 
-### 5. Architecture — each needs a yes
+### 5. Architecture (built)
 
-- Move the web root to `public/` so `Classes/`, `config/` and `.env` are not
-  reachable by URL. Touches Apache config, Dockerfile, asset paths.
-- Server returns only the current page instead of the whole dataset.
-  Changes the JSON shape of `initPaginator.php` and the JS that reads it.
+Both accepted on 2026-12-23.
+
+- `public/` is the web root; `index.php`, `.htaccess` and the AJAX endpoint
+  (now `public/api/initPaginator.php`) live there. `.env` and `Classes/` were
+  already refused by `.htaccess`, but that was a block list: the Apache config
+  and `.dockerignore` were served, and `Api/*.php` printed server paths.
+  An existing `.env` needs `APP_ASSETS_PATH=` and `API_HOME_URL="/api/"`.
+- The endpoint returns `page_data`, the requested page only, in place of
+  `dataSource_data`. The slice is in the endpoint, so the core is unchanged:
+  the database still reads every row, and for the REST source the browser
+  still posts the whole set to the server.
 
 ### 6. README (built)
 
@@ -98,8 +106,8 @@ short note on what was refreshed in 2026 and what is original.
 | Visual direction | A "Directory" (light) · B "Console" (dark, shows paginator state) — see `mockups/ui-directions.html` | **Decided: B** (2026-12-22) |
 | Rest API source | Replace with another public user API · drop the source | **Decided: randomuser.me** (2026-12-22) |
 | "Read more" | Remove · detail modal | Removed, as in mockup B; a modal can still be added |
-| Web root to `public/` | Yes · No | Open |
-| Server-side page slice | Yes · No | Open |
+| Web root to `public/` | Yes · No | **Decided: yes** (2026-12-23) |
+| Server-side page slice | Yes · No | **Decided: yes** (2026-12-23) |
 
 ## How it gets verified
 

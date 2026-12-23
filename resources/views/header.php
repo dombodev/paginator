@@ -12,13 +12,13 @@ $jsonFlags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_
     <title>Data Paginator: one paginator, three data sources</title>
     <meta name="description" content="A hand-written PHP paginator working over a REST API, MySQL and generated data.">
     <meta name="theme-color" content="#10151c">
-    <link rel="icon" type="image/png" href="public/images/wrench_favicon.png">
+    <link rel="icon" type="image/png" href="images/wrench_favicon.png">
     <link rel="stylesheet"
         href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css"
         integrity="sha384-yEPZ7jP9S0QKiUQ0m3jjsO4ProIW7wvR9gXkI7JOGa2XVsw53Yke2bsdkBbjmmiX"
         crossorigin="anonymous"
     >
-    <link rel="stylesheet" href="public/styles/styles.css">
+    <link rel="stylesheet" href="styles/styles.css">
 
     <script>
         var apiHomeURL = <?= json_encode($apiHomeURL ?? '', $jsonFlags) ?>;
@@ -29,6 +29,6 @@ $jsonFlags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_
         integrity="sha384-y+mmtWM/UTOfSHNDviSCB4KK3sjOB+d26CdhTfXdfo+iil53SyrMmplvPuHHGfaD"
         crossorigin="anonymous"
     ></script>
-    <script defer src="public/js/custom.js"></script>
+    <script defer src="js/custom.js"></script>
 </head>
 <body>

@@ -15,10 +15,7 @@
             "Classes\\Interfaces\\" : "Classes/Interfaces/",
             "Api\\": "Api/",
             "Tests\\": "tests/"
-        },
-        "exclude-from-classmap": [
-            "Paginator/Api/initPaginator.php"
-        ]
+        }
     },
     "require": {
         "vlucas/phpdotenv": "^5.6"

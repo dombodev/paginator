@@ -2,7 +2,7 @@
 
 ## Now
 
-UI refresh and cleanup, plan in `plans/ui-refresh.md`. Steps 1–4 and 6 are done.
+UI refresh and cleanup, plan in `plans/ui-refresh.md`. All six steps are done.
 
 ## Done
 
@@ -12,12 +12,12 @@ UI refresh and cleanup, plan in `plans/ui-refresh.md`. Steps 1–4 and 6 are don
   on port 8009; `ops/gate.sh` runs the checks (step 4).
 - REST API source moved to `randomuser.me`.
 - README rewritten with desktop and phone screenshots (step 6).
+- `public/` is the web root and the server returns one page of records (step 5).
+  An existing `.env` needs `APP_ASSETS_PATH=` and `API_HOME_URL="/api/"`.
 
 ## Next
 
-1. Step 5 (web root in `public/`, server-side page slice): each needs a yes,
-   see the open decisions in `plans/ui-refresh.md`. Model: Opus, medium effort.
-   Opening line: "Decide step 5 of docs/plans/ui-refresh.md."
+Nothing planned.
 
 ## Parked
 

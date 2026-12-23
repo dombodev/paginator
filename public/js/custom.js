@@ -68,7 +68,7 @@ function initiatePaginator(rawApiData)
 function setContentHtmlDom(paginator)
 {
     var offset = paginator.current_page_images_offset;
-    var records = paginator.dataSource_data.slice(offset, offset + getItemsPerPage(paginator));
+    var records = paginator.page_data;
     var template = document.getElementById('card-template');
 
     var cards = records.map(function (record, index) {
