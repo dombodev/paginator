@@ -22,8 +22,8 @@ one interface (`Classes/Interfaces/DataInterface.php`):
 | Default | `Api\DefaultData` | Dummy rows generated in PHP |
 
 A panel under the pagination prints what the class returned for the current page.
-The server sends only the records of the requested page (12 at a time), and the
-database source reads only those rows.
+The server sends only the records of the requested page (12, 24 or 48 at a time),
+and the database source reads only those rows.
 
 **Built with:** PHP 8.2, MySQL, Bootstrap 5, jQuery, Docker.
 

@@ -6,7 +6,10 @@ use Classes\DataSource;
 
 class Paginator
 {
-    private int $items_per_page = 12; // ?dynamic | user input
+    /** Page sizes a visitor can choose; the first is the default */
+    public const PAGE_SIZES = [12, 24, 48];
+
+    private int $items_per_page = self::PAGE_SIZES[0];
     private int $items_per_row = 4; // ?dynamic | user input
     private ?int $current_page;
     private mixed $dataSource;
@@ -125,7 +128,7 @@ class Paginator
     }
 
     /**
-     * Set current page based on the http request parameters
+     * Set current page and page size based on the http request parameters
      * @param string $currentPageUrl
      * @return int|null
      */
@@ -139,6 +142,8 @@ class Paginator
             return $this->current_page = null;
         }
 
+        // The size comes first, the last page depends on it
+        $this->items_per_page = $legalQueryParameters['perPage'] ?? self::PAGE_SIZES[0];
         $this->current_page =  $legalQueryParameters['page'] ?? 1; // default page if missing http query param
 
         if ($this->current_page >= $this->getTotalPages()) {
@@ -191,7 +196,7 @@ class Paginator
     {
         parse_str($query, $httpQuery);
 
-        return array_intersect_key($httpQuery, array_flip(['page', 'dataSource']));
+        return array_intersect_key($httpQuery, array_flip(['page', 'dataSource', 'perPage']));
     }
 
      /**
@@ -243,6 +248,9 @@ class Paginator
         foreach ($parameter as $key => $value) {
             if ($key == 'page') {
                 $validatedParameters = filter_var($value, FILTER_VALIDATE_INT);
+            } elseif ($key == 'perPage') {
+                $size = filter_var($value, FILTER_VALIDATE_INT);
+                $validatedParameters = in_array($size, self::PAGE_SIZES, true) ? $size : false;
             } elseif ($key == 'dataSource') {
                 $options = ['restapi', 'database', 'defaultData'];
 

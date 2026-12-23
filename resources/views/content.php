@@ -1,6 +1,7 @@
 <?php
 
 use Classes\Base;
+use Classes\Paginator;
 
 /** @var Base $base */
 
@@ -12,6 +13,13 @@ $dataSources = [
 
 $requestedSource = $_GET['dataSource'] ?? '';
 $activeSource = is_string($requestedSource) && isset($dataSources[$requestedSource]) ? $requestedSource : '';
+
+// A size that is not offered highlights nothing; the paginator then rejects the address
+$requestedSize = $_GET['perPage'] ?? (string) Paginator::PAGE_SIZES[0];
+$activeSize = in_array($requestedSize, array_map('strval', Paginator::PAGE_SIZES), true)
+    ? (int) $requestedSize
+    : null;
+$sizeQuery = $activeSize && $activeSize !== Paginator::PAGE_SIZES[0] ? "&amp;perPage={$activeSize}" : '';
 
 ?>
 <div class="container-xl py-4">
@@ -25,14 +33,26 @@ $activeSource = is_string($requestedSource) && isset($dataSources[$requestedSour
 
     <main>
         <div class="toolbar">
-            <nav class="sources" aria-label="Data source">
+            <nav class="segmented sources" aria-label="Data source">
                 <?php foreach ($dataSources as $source => $label) : ?>
-                    <a href="?dataSource=<?= $source ?>"
+                    <a href="?dataSource=<?= $source . $sizeQuery ?>"
                         <?= $source === $activeSource ? 'class="active" aria-current="true"' : '' ?>
                     ><?= $label ?></a>
                 <?php endforeach; ?>
             </nav>
             <p class="result-count" id="result-count" role="status"></p>
+            <?php if ($activeSource !== '') : ?>
+                <nav class="page-sizes" aria-label="Records per page">
+                    <span aria-hidden="true">Per page</span>
+                    <div class="segmented">
+                        <?php foreach (Paginator::PAGE_SIZES as $size) : ?>
+                            <a href="?dataSource=<?= $activeSource ?>&amp;perPage=<?= $size ?>"
+                                <?= $size === $activeSize ? 'class="active" aria-current="true"' : '' ?>
+                            ><?= $size ?></a>
+                        <?php endforeach; ?>
+                    </div>
+                </nav>
+            <?php endif; ?>
         </div>
 
         <?php if ($activeSource === '') : ?>
@@ -52,7 +72,7 @@ $activeSource = is_string($requestedSource) && isset($dataSources[$requestedSour
             </div>
 
             <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-4 g-3" id="cards" aria-busy="true">
-                <?php for ($i = 0; $i < 12; $i++) : ?>
+                <?php for ($i = 0; $i < ($activeSize ?? Paginator::PAGE_SIZES[0]); $i++) : ?>
                     <div class="col">
                         <div class="person-card skeleton" aria-hidden="true">
                             <div class="tile"></div>
