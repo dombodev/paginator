@@ -1,28 +1,33 @@
 # Status
 
+> Snapshot, rewritten by every pull request as it should read after the merge.
+> Last updated: 2026-12-23.
+
 ## Now
 
-UI refresh and cleanup, plan in `plans/ui-refresh.md`. All six steps are done.
+The 2026 refresh (`plans/ui-refresh.md`) is finished. Work now follows
+`plans/backlog.md`, one item per pull request.
 
 ## Done
 
-- Interface refresh (step 1).
-- Old images removed; paging and error-handling bugs fixed (steps 2–3).
-- A fresh clone starts with `cp .env.example .env && docker compose up --build`
-  on port 8009; `ops/gate.sh` runs the checks (step 4).
-- REST API source moved to `randomuser.me`.
-- README rewritten with desktop and phone screenshots (step 6).
-- `public/` is the web root and the server returns one page of records (step 5).
-  An existing `.env` needs `APP_ASSETS_PATH=` and `API_HOME_URL="/api/"`.
+- Agent setup: `AGENTS.md`, permission rules, a pre-push hook and the backlog.
+- Links with extra query parameters (`utm_source`, `fbclid`) open normally.
+- An empty source is one empty page, without a link to page -1.
+- The paginator is tested on first, middle, last and single pages.
+- The old SQL dump and the unused `.phpcs.xml.dist` are gone.
 
 ## Next
 
-Nothing planned.
+- **Step:** decide backlog item 1, paging in SQL.
+- **Read:** `docs/plans/backlog.md`
+- **Model:** Opus, medium effort.
+- **Opening line:** "Decide item 1 of docs/plans/backlog.md."
+
+## Owner's setup
+
+- Branch protection on `main` is off (GitHub → Settings → Branches).
 
 ## Parked
 
-- `public/images/samples/dump-test_users.sql` is an old copy of the seed data.
-- `.phpcs.xml.dist` is another project's ruleset, shadowed by `.phpcs.xml`.
-- `tests/Integration/PaginatorTest.php` asserts nothing.
 - An existing database volume still holds `database_user.jpg` in `avatar`;
   the cards fall back to initials.
