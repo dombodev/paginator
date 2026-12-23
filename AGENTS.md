@@ -68,8 +68,8 @@ touches the development database.
 - `origin` fetches from GitHub and pushes to both GitHub and a GitLab mirror.
   Pull requests are merged on GitHub, so the mirror's `main` falls behind until
   the owner updates it.
-- The paginator uses only the `page` and `dataSource` query parameters and drops
-  the rest.
+- The paginator uses only the `page`, `perPage` and `dataSource` query parameters
+  and drops the rest. The allowed page sizes are `Paginator::PAGE_SIZES`.
 
 ## Working rules
 
