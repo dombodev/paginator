@@ -6,13 +6,10 @@ use Classes\Interfaces\DataInterface;
 
 class DefaultData implements DataInterface
 {
-    /** @var array<string|mixed> $data */
-    private array $data;
-
-    private int $dataSize;
+    use InMemoryRecords;
 
     /**
-     * Set data || generate default data & trigger to set dataSize
+     * Set data || generate default data & select all of it
      * @param array<string|mixed> $data
      * @return void
      */
@@ -24,52 +21,7 @@ class DefaultData implements DataInterface
             $this->data = $this->generateDefaultData();
         }
 
-        // Set dataSize
-        $this->setDataSize($this->data);
-    }
-
-    /**
-     * Get the data
-     * @return array<string|mixed>
-     */
-    public function getData(): array
-    {
-        return $this->data;
-    }
-
-    /**
-     * Get the records of one page
-     * @param int $offset
-     * @param int $limit
-     * @return array<mixed>
-     */
-    public function getPage(int $offset, int $limit): array
-    {
-        return array_slice($this->data, $offset, $limit);
-    }
-
-    /**
-     * Set the data total size
-     * @param array<string|mixed> $data
-     * @return void
-     */
-    public function setDataSize(array $data): void
-    {
-        if (empty($data)) {
-            $this->dataSize = sizeof($this->getData());
-            return;
-        }
-
-        $this->dataSize = sizeof($data);
-    }
-
-    /**
-     * Get the data total size
-     * @return int
-     */
-    public function getDataSize(): int
-    {
-        return $this->dataSize;
+        $this->filter('', '');
     }
 
     /**

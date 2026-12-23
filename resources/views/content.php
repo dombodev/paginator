@@ -19,7 +19,20 @@ $requestedSize = $_GET['perPage'] ?? (string) Paginator::PAGE_SIZES[0];
 $activeSize = in_array($requestedSize, array_map('strval', Paginator::PAGE_SIZES), true)
     ? (int) $requestedSize
     : null;
-$sizeQuery = $activeSize && $activeSize !== Paginator::PAGE_SIZES[0] ? "&amp;perPage={$activeSize}" : '';
+
+$requestedSearch = $_GET['search'] ?? '';
+$activeSearch = is_string($requestedSearch) ? trim($requestedSearch) : '';
+$requestedSort = $_GET['sort'] ?? '';
+$activeSort = in_array($requestedSort, Paginator::SORTS, true) ? $requestedSort : '';
+$sortLabels = ['' => 'Original order', 'name' => 'Name A–Z', 'nameDesc' => 'Name Z–A'];
+
+// What a visitor chose stays in every link; defaults are left out of the address
+$choices = array_filter([
+    'perPage' => $activeSize === Paginator::PAGE_SIZES[0] ? '' : (string) $activeSize,
+    'search' => $activeSearch,
+    'sort' => $activeSort,
+], fn (string $value): bool => $value !== '');
+$link = fn (array $parameters): string => htmlspecialchars('?' . http_build_query($parameters));
 
 ?>
 <div class="container-xl py-4">
@@ -35,7 +48,7 @@ $sizeQuery = $activeSize && $activeSize !== Paginator::PAGE_SIZES[0] ? "&amp;per
         <div class="toolbar">
             <nav class="segmented sources" aria-label="Data source">
                 <?php foreach ($dataSources as $source => $label) : ?>
-                    <a href="?dataSource=<?= $source . $sizeQuery ?>"
+                    <a href="<?= $link(['dataSource' => $source] + $choices) ?>"
                         <?= $source === $activeSource ? 'class="active" aria-current="true"' : '' ?>
                     ><?= $label ?></a>
                 <?php endforeach; ?>
@@ -46,7 +59,7 @@ $sizeQuery = $activeSize && $activeSize !== Paginator::PAGE_SIZES[0] ? "&amp;per
                     <span aria-hidden="true">Per page</span>
                     <div class="segmented">
                         <?php foreach (Paginator::PAGE_SIZES as $size) : ?>
-                            <a href="?dataSource=<?= $activeSource ?>&amp;perPage=<?= $size ?>"
+                            <a href="<?= $link(['dataSource' => $activeSource, 'perPage' => $size] + $choices) ?>"
                                 <?= $size === $activeSize ? 'class="active" aria-current="true"' : '' ?>
                             ><?= $size ?></a>
                         <?php endforeach; ?>
@@ -54,6 +67,36 @@ $sizeQuery = $activeSize && $activeSize !== Paginator::PAGE_SIZES[0] ? "&amp;per
                 </nav>
             <?php endif; ?>
         </div>
+
+        <?php if ($activeSource !== '') : ?>
+            <form class="filters" method="get" role="search">
+                <input type="hidden" name="dataSource" value="<?= $activeSource ?>">
+                <?php if (isset($choices['perPage'])) : ?>
+                    <input type="hidden" name="perPage" value="<?= $choices['perPage'] ?>">
+                <?php endif; ?>
+                <div class="field field-search">
+                    <label for="search">Name or email</label>
+                    <input type="search" id="search" name="search" maxlength="<?= Paginator::SEARCH_MAX_LENGTH ?>"
+                        value="<?= htmlspecialchars($activeSearch) ?>" autocomplete="off">
+                </div>
+                <div class="field">
+                    <label for="sort">Sort by</label>
+                    <select id="sort" name="sort">
+                        <?php foreach ($sortLabels as $sort => $label) : ?>
+                            <option value="<?= $sort ?>"<?= $sort === $activeSort ? ' selected' : '' ?>
+                            ><?= $label ?></option>
+                        <?php endforeach; ?>
+                    </select>
+                </div>
+                <button type="submit">Apply</button>
+                <?php if ($activeSearch !== '' || $activeSort !== '') : ?>
+                    <a class="filters-clear" href="<?= $link(array_diff_key(
+                        ['dataSource' => $activeSource] + $choices,
+                        ['search' => true, 'sort' => true]
+                    )) ?>">Clear</a>
+                <?php endif; ?>
+            </form>
+        <?php endif; ?>
 
         <?php if ($activeSource === '') : ?>
             <div class="message">
@@ -66,7 +109,7 @@ $sizeQuery = $activeSize && $activeSize !== Paginator::PAGE_SIZES[0] ? "&amp;per
             </noscript>
 
             <div class="message message-error" id="error-message" role="alert" hidden>
-                <h2>Couldn't load this page</h2>
+                <h2 id="error-title">Couldn't load this page</h2>
                 <p id="error-text"></p>
                 <a class="btn-retry" id="error-action" href=""></a>
             </div>

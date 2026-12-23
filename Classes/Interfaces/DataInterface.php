@@ -11,13 +11,19 @@ interface DataInterface
     public function setData(array $data = []): void;
 
     /**
+     * Search the names and emails, and sort by a value of Paginator::SORTS
+     * Empty strings turn both off
+     */
+    public function filter(string $search, string $sort): void;
+
+    /**
      * Get the records of one page
      * @return array<mixed>
      */
     public function getPage(int $offset, int $limit): array;
 
     /**
-     * Get the number of records on all pages
+     * Get the number of matching records on all pages
      */
     public function getDataSize(): int;
 }

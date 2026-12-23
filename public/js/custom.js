@@ -50,6 +50,20 @@ function initiatePaginator(rawApiData)
             return;
         }
 
+        var search = (currentUrl.searchParams.get('search') || '').trim();
+
+        if (paginator.total_items === 0 && search !== '') {
+            currentUrl.searchParams.delete('search');
+            currentUrl.searchParams.delete('page');
+            showError(
+                'No name or email contains "' + search + '".',
+                'Clear the search',
+                currentUrl.href,
+                'No matches'
+            );
+            return;
+        }
+
         if (paginator.total_items === 0) {
             showError('This data source has no records.', 'Try again', currentUrl.href);
             return;
@@ -209,8 +223,12 @@ function getItemsPerPage(paginator)
     return paginator.total_rows * paginator.total_items_per_row;
 }
 
-function showError(text, actionLabel, actionUrl)
+function showError(text, actionLabel, actionUrl, title)
 {
+    if (title) {
+        $('#error-title').text(title);
+    }
+
     $('#cards').empty().attr('aria-busy', 'false');
     $('#error-text').text(text);
     $('#error-action').text(actionLabel).attr('href', actionUrl);

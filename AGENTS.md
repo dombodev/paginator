@@ -37,8 +37,8 @@ framework: showing hand-written code is the point.
    records from randomuser.me first and posts them along.
 3. The endpoint builds `Classes\DataSource` → `Api\{Restapi,Database,DefaultData}`,
    passes it to `Classes\Paginator` and returns the links, the page numbers and
-   `page_data`. Each source returns one page through `getPage()`; the database reads
-   only those rows.
+   `page_data`. Each source searches and sorts through `filter()` and returns one page
+   through `getPage()`; the database does both in SQL.
 4. `custom.js` builds the cards and the pagination from that JSON.
 
 ## Requirements
@@ -68,8 +68,11 @@ touches the development database.
 - `origin` fetches from GitHub and pushes to both GitHub and a GitLab mirror.
   Pull requests are merged on GitHub, so the mirror's `main` falls behind until
   the owner updates it.
-- The paginator uses only the `page`, `perPage` and `dataSource` query parameters
-  and drops the rest. The allowed page sizes are `Paginator::PAGE_SIZES`.
+- The paginator uses only the `dataSource`, `page`, `perPage`, `search` and `sort`
+  query parameters and drops the rest. Allowed values: `Paginator::PAGE_SIZES` and
+  `Paginator::SORTS`.
+- Search and sort exist twice: in SQL (`Api\Database`) and in PHP
+  (`Classes\RecordQuery`). Change both, and both tests.
 
 ## Working rules
 

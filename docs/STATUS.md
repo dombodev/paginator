@@ -14,6 +14,7 @@ The 2026 refresh (`plans/ui-refresh.md`) is finished. Work now follows
 - Links with extra query parameters (`utm_source`, `fbclid`) open normally.
 - An empty source is one empty page, without a link to page -1.
 - The paginator is tested on first, middle, last and single pages.
+- Every source can be searched by name or email and sorted by name.
 - Visitors can choose 12, 24 or 48 records per page (`perPage` in the URL).
 - The database source reads one page with `LIMIT`/`OFFSET`, tested against a
   throwaway MySQL server in `ops/gate.sh`.
@@ -21,7 +22,7 @@ The 2026 refresh (`plans/ui-refresh.md`) is finished. Work now follows
 
 ## Next
 
-- **Step:** pick a feature from the ideas in the backlog; nothing else is open.
+- **Step:** decide on the last idea in the backlog; nothing else is open.
 - **Read:** `docs/plans/backlog.md`
 - **Model:** Sonnet, medium effort.
 - **Opening line:** "Plan <idea> from docs/plans/backlog.md."

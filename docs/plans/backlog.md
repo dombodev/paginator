@@ -7,5 +7,4 @@ No agreed items are open.
 
 ## Ideas (not agreed)
 
-- Search or sort.
 - "Read more" detail modal on the cards.
