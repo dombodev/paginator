@@ -37,12 +37,17 @@ class Paginator
     }
 
     /**
-     * Get data from the initialized DataSource
-     * @return array<string|mixed>
+     * Get the records of the current page from the initialized DataSource
+     * @return array<mixed>
      */
-    public function getDataSourceData(): array
+    public function getCurrentPageData(): array
     {
-        return $this->dataSource->getSource()->getData();
+        $offset = $this->getCurrentPageImageOffset();
+
+        // A rejected page has no offset
+        return $offset === null
+            ? []
+            : $this->dataSource->getSource()->getPage((int) $offset, $this->items_per_page);
     }
 
     /**

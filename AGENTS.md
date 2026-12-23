@@ -17,6 +17,7 @@ recognisably the original work.
 |---|---|
 | `docs/STATUS.md` | Where things stand — read first |
 | `docs/plans/backlog.md` | Open work, in order |
+| `docs/decisions/` | Why, one file per decision |
 | `docs/plans/ui-refresh.md` | The finished 2026 refresh and its decisions |
 | `README.md` | What the project is and how to run it |
 
@@ -36,7 +37,8 @@ framework: showing hand-written code is the point.
    records from randomuser.me first and posts them along.
 3. The endpoint builds `Classes\DataSource` → `Api\{Restapi,Database,DefaultData}`,
    passes it to `Classes\Paginator` and returns the links, the page numbers and
-   `page_data`.
+   `page_data`. Each source returns one page through `getPage()`; the database reads
+   only those rows.
 4. `custom.js` builds the cards and the pagination from that JSON.
 
 ## Requirements
@@ -54,8 +56,9 @@ docker compose up --build       # http://localhost:8009 (APP_PORT in .env)
 ops/gate.sh                     # composer audit, phpcs, PHPStan, PHPUnit
 ```
 
-There is no hosted CI: `ops/gate.sh` is the only automated check. It runs in a
-throwaway container and never touches the database.
+There is no hosted CI: `ops/gate.sh` is the only automated check. It runs in
+throwaway containers, with its own MySQL server for the database tests, and never
+touches the development database.
 
 ## Gotchas
 
