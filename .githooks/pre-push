@@ -1,0 +1,29 @@
+#!/bin/sh
+# Blocks a direct push to main and any force-push. It checks the refs being
+# pushed, so it works whichever tool or command started the push.
+#
+# Enable once per clone: git config core.hooksPath .githooks
+z40=0000000000000000000000000000000000000000
+
+while read -r _ local_sha remote_ref remote_sha
+do
+  if [ "$remote_ref" = "refs/heads/main" ]; then
+    echo "Blocked: direct push to 'main'. Open a pull request instead." >&2
+    exit 1
+  fi
+
+  if [ "$remote_sha" != "$z40" ]; then
+    if [ "$local_sha" = "$z40" ]; then continue; fi
+    if ! git cat-file -e "$remote_sha^{commit}" 2>/dev/null; then
+      echo "Blocked: the remote branch has commits you don't have yet." >&2
+      echo "Run: git fetch, then merge, then push again." >&2
+      exit 1
+    fi
+    if ! git merge-base --is-ancestor "$remote_sha" "$local_sha" 2>/dev/null; then
+      echo "Blocked: this push would rewrite history on the remote." >&2
+      exit 1
+    fi
+  fi
+done
+
+exit 0

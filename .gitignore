@@ -7,3 +7,6 @@ node_modules/
 .phpunit.cache/
 
 
+
+# Personal Claude Code settings
+.claude/settings.local.json
