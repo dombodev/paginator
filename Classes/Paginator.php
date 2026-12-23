@@ -9,6 +9,11 @@ class Paginator
     /** Page sizes a visitor can choose; the first is the default */
     public const PAGE_SIZES = [12, 24, 48];
 
+    /** Sort orders a visitor can choose; without one, the source's own order is kept */
+    public const SORTS = ['name', 'nameDesc'];
+
+    public const SEARCH_MAX_LENGTH = 100;
+
     private int $items_per_page = self::PAGE_SIZES[0];
     private int $items_per_row = 4; // ?dynamic | user input
     private ?int $current_page;
@@ -128,7 +133,7 @@ class Paginator
     }
 
     /**
-     * Set current page and page size based on the http request parameters
+     * Set current page, page size, search and sort based on the http request parameters
      * @param string $currentPageUrl
      * @return int|null
      */
@@ -142,7 +147,11 @@ class Paginator
             return $this->current_page = null;
         }
 
-        // The size comes first, the last page depends on it
+        // Search and size come first, the last page depends on them
+        $this->dataSource->getSource()->filter(
+            $legalQueryParameters['search'] ?? '',
+            $legalQueryParameters['sort'] ?? ''
+        );
         $this->items_per_page = $legalQueryParameters['perPage'] ?? self::PAGE_SIZES[0];
         $this->current_page =  $legalQueryParameters['page'] ?? 1; // default page if missing http query param
 
@@ -196,7 +205,17 @@ class Paginator
     {
         parse_str($query, $httpQuery);
 
-        return array_intersect_key($httpQuery, array_flip(['page', 'dataSource', 'perPage']));
+        // The search form sends its unused fields as empty strings
+        foreach (['search', 'sort'] as $optional) {
+            if (($httpQuery[$optional] ?? null) === '') {
+                unset($httpQuery[$optional]);
+            }
+        }
+
+        return array_intersect_key(
+            $httpQuery,
+            array_flip(['page', 'dataSource', 'perPage', 'search', 'sort'])
+        );
     }
 
      /**
@@ -216,6 +235,16 @@ class Paginator
             // An array such as page[]=1 is not a value we accept
             if (!is_string($value)) {
                 return null;
+            }
+
+            // Free text: kept as typed, the database binds it and the page escapes it
+            if ($parameter === 'search') {
+                if (!mb_check_encoding($value, 'UTF-8') || mb_strlen($value) > self::SEARCH_MAX_LENGTH) {
+                    return null;
+                }
+
+                $parameterSecured[$parameter] = trim($value);
+                continue;
             }
 
             // Sanitize
@@ -251,6 +280,8 @@ class Paginator
             } elseif ($key == 'perPage') {
                 $size = filter_var($value, FILTER_VALIDATE_INT);
                 $validatedParameters = in_array($size, self::PAGE_SIZES, true) ? $size : false;
+            } elseif ($key == 'sort') {
+                $validatedParameters = in_array($value, self::SORTS, true) ? $value : false;
             } elseif ($key == 'dataSource') {
                 $options = ['restapi', 'database', 'defaultData'];
 

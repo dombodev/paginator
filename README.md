@@ -21,6 +21,9 @@ one interface (`Classes/Interfaces/DataInterface.php`):
 | Database | `Api\Database` | MySQL, seeded from `_mysql/` |
 | Default | `Api\DefaultData` | Dummy rows generated in PHP |
 
+Every source can be searched by name or email and sorted by name, ignoring case and
+accents. The database does it in SQL, the other two in PHP.
+
 A panel under the pagination prints what the class returned for the current page.
 The server sends only the records of the requested page (12, 24 or 48 at a time),
 and the database source reads only those rows.

@@ -6,6 +6,12 @@ use Classes\Interfaces\DataInterface;
 
 class Database implements DataInterface
 {
+    private const ORDERS = [
+        '' => 'id',
+        'name' => 'first_name, last_name, id',
+        'nameDesc' => 'first_name DESC, last_name DESC, id',
+    ];
+
     private string $driver;
     private string $host;
     private string $database_name;
@@ -18,7 +24,9 @@ class Database implements DataInterface
     /** @var array<bool|\PDO> $pdo_options*/
     private array $pdo_options;
 
-    private int $dataSize;
+    private ?int $dataSize = null;
+    private string $search = '';
+    private string $sort = '';
 
 
     public function __construct()
@@ -32,7 +40,7 @@ class Database implements DataInterface
 
         $this->dsn =
             $this->driver . ':dbname=' . $this->database_name . ';host=' .
-            $this->host . ';port=' . $this->port . ';charset=utf8';
+            $this->host . ';port=' . $this->port . ';charset=utf8mb4';
 
         $this->pdo_options = [
             \PDO::ATTR_ERRMODE            => \PDO::ERRMODE_EXCEPTION,
@@ -55,22 +63,35 @@ class Database implements DataInterface
     }
 
     /**
-     * Count the records; the rows are read one page at a time by getPage()
+     * Start from all records; the rows are read one page at a time by getPage()
      * @param array<mixed> $data not used, the records come from the database
      * @return void
      */
     public function setData(array $data = []): void
     {
-        $this->dataSize = (int) $this->connection->query('SELECT COUNT(*) FROM users')->fetchColumn();
+        $this->filter('', '');
     }
 
     /**
-     * Get dataSize
+     * Search and sort the records; empty strings turn both off
+     * @param string $search
+     * @param string $sort
+     * @return void
+     */
+    public function filter(string $search, string $sort): void
+    {
+        $this->search = $search;
+        $this->sort = $sort;
+        $this->dataSize = null;
+    }
+
+    /**
+     * Count the matching records, once per search
      * @return int
      */
     public function getDataSize(): int
     {
-        return $this->dataSize;
+        return $this->dataSize ??= (int) $this->select('COUNT(*)')->fetchColumn();
     }
 
     /**
@@ -81,14 +102,11 @@ class Database implements DataInterface
      */
     public function getPage(int $offset, int $limit): array
     {
-        // Without ORDER BY, MySQL may repeat or skip rows between pages
-        $statement = $this->connection->prepare('SELECT * FROM users ORDER BY id LIMIT :limit OFFSET :offset');
-        $statement->bindValue(':limit', $limit, \PDO::PARAM_INT);
-        $statement->bindValue(':offset', $offset, \PDO::PARAM_INT);
-        $statement->execute();
+        // Every order ends with the id: without it, MySQL may repeat or skip rows between pages
+        $order = self::ORDERS[$this->sort];
 
         $data = [];
-        foreach ($statement->fetchAll() as $row) {
+        foreach ($this->select('*', "ORDER BY {$order} LIMIT {$limit} OFFSET {$offset}")->fetchAll() as $row) {
             $row['address'] = json_decode($row['address']);
             $row['avatar'] = $row['avatar']
                 ? $_ENV['APP_ASSETS_PATH'] . '/images/' . $row['avatar']
@@ -97,5 +115,29 @@ class Database implements DataInterface
         }
 
         return $data;
+    }
+
+    /**
+     * Query the users that match the search
+     * @param string $columns fixed SQL, never visitor input
+     * @param string $suffix fixed SQL, never visitor input
+     * @return \PDOStatement
+     */
+    private function select(string $columns, string $suffix = ''): \PDOStatement
+    {
+        $where = '';
+        $values = [];
+
+        if ($this->search !== '') {
+            $where = "WHERE CONCAT_WS(' ', first_name, last_name) LIKE ? OR email LIKE ?";
+            // % and _ are wildcards in LIKE; the visitor means the characters
+            $pattern = '%' . addcslashes($this->search, '%_\\') . '%';
+            $values = [$pattern, $pattern];
+        }
+
+        $statement = $this->connection->prepare("SELECT {$columns} FROM users {$where} {$suffix}");
+        $statement->execute($values);
+
+        return $statement;
     }
 }

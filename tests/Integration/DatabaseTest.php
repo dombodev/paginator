@@ -5,6 +5,7 @@ namespace Tests\Integration;
 use Api\Database;
 use Classes\DataSource;
 use Classes\Paginator;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -31,15 +32,18 @@ class DatabaseTest extends TestCase
             'DB_PASSWORD' => (string) getenv('TEST_DB_PASSWORD'),
         ]);
 
-        $pdo = new \PDO("mysql:host={$host};dbname=" . self::DATABASE, 'root', $_ENV['DB_PASSWORD']);
+        $pdo = new \PDO("mysql:host={$host};charset=utf8mb4;dbname=" . self::DATABASE, 'root', $_ENV['DB_PASSWORD']);
         $pdo->exec(
             'CREATE TABLE users (id INT AUTO_INCREMENT PRIMARY KEY, first_name VARCHAR(255),
-            email VARCHAR(255), avatar VARCHAR(255), address JSON)'
+            last_name VARCHAR(255), email VARCHAR(255), avatar VARCHAR(255), address JSON)'
         );
-        $insert = $pdo->prepare('INSERT INTO users (first_name, email, avatar, address) VALUES (?, ?, ?, ?)');
+        $insert = $pdo->prepare('INSERT INTO users (first_name, last_name, email, avatar, address)
+            VALUES (?, ?, ?, ?, ?)');
+        $names = [28 => ['Šárka', "O'Neil"], 29 => ['100%', 'Off'], 30 => ['zed_🙂', null]];
         foreach (range(1, 30) as $i) {
             $avatar = $i === 25 ? 'user25.jpg' : null;
-            $insert->execute(["User {$i}", "user{$i}@example.test", $avatar, '{"city": "Sofia"}']);
+            [$first, $last] = $names[$i] ?? ["User {$i}", null];
+            $insert->execute([$first, $last, "user{$i}@example.test", $avatar, '{"city": "Sofia"}']);
         }
     }
 
@@ -66,5 +70,34 @@ class DatabaseTest extends TestCase
         $this->assertSame($_ENV['APP_ASSETS_PATH'] . '/images/user25.jpg', $rows[0]['avatar']);
         $this->assertNull($rows[1]['avatar']);
         $this->assertSame('Sofia', $rows[0]['address']->city);
+    }
+
+    /** @param array<int, int> $ids */
+    #[DataProvider('queries')]
+    public function testSearchAndSortRunInTheDatabase(string $query, int $total, array $ids): void
+    {
+        $paginator = new Paginator(new DataSource('database'));
+        $paginator->setDataSourceData([]);
+        $paginator->setCurrentPage('/?dataSource=database&' . $query);
+
+        $this->assertSame($total, $paginator->getDataSourceDataSize());
+        $this->assertSame($ids, array_slice(array_column($paginator->getCurrentPageData(), 'id'), 0, 3));
+    }
+
+    /** @return array<string, array{string, int, array<int, int>}> */
+    public static function queries(): array
+    {
+        return [
+            'email, any case' => ['search=USER2', 11, [2, 20, 21]],
+            'name' => ['search=user+3', 1, [3]],
+            'first and last name, without accents' => ['search=sarka+o%27n', 1, [28]],
+            'percent is not a wildcard' => ['search=%25', 1, [29]],
+            'underscore is not a wildcard' => ['search=_', 1, [30]],
+            'emoji' => ['search=%F0%9F%99%82', 1, [30]],
+            'injection attempt' => ['search=%27+OR+1%3D1+--+', 0, []],
+            'sorted' => ['sort=name', 30, [29, 28, 1]],
+            'sorted descending' => ['sort=nameDesc', 30, [30, 9, 8]],
+            'search and sort, page 1' => ['search=user1&sort=nameDesc', 11, [19, 18, 17]],
+        ];
     }
 }
