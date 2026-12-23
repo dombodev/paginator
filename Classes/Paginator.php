@@ -163,7 +163,7 @@ class Paginator
 
         if ($parseAsUrl && strlen($currentPageUrl) > 0) {
             $parsedUrlArr = parse_url($currentPageUrl);
-            parse_str($parsedUrlArr['query'], $httpQuery);
+            $httpQuery = $this->getAllowedQuery($parsedUrlArr['query']);
 
             $httpQuery['page'] = $exactPageNum > 0 ? $exactPageNum : $this->current_page;
 
@@ -176,6 +176,19 @@ class Paginator
         return $this->current_page;
     }
 
+    /**
+     * Get the query parameters the paginator uses. Others, such as the utm_source
+     * a shared link picks up, are dropped
+     * @param string $query
+     * @return array<string, mixed>
+     */
+    private function getAllowedQuery(string $query): array
+    {
+        parse_str($query, $httpQuery);
+
+        return array_intersect_key($httpQuery, array_flip(['page', 'dataSource']));
+    }
+
      /**
      * Sanitize http query string
      * @param array<string|int|mixed> $parsedHttpUrl
@@ -184,20 +197,11 @@ class Paginator
     public function sanitizeGetParams(array $parsedHttpUrl): ?array
     {
         // Get the http-query url params as array
-        parse_str($parsedHttpUrl['query'], $httpQuery);
-
-        // List of allowed GET parameters to check against
-        $allowedGetParams = ['page', 'dataSource'];
-        $allowedGetParamsKeys = array_flip($allowedGetParams);
+        $httpQuery = $this->getAllowedQuery($parsedHttpUrl['query']);
 
         $parameterSecured = [];
 
         foreach ($httpQuery as $parameter => $value) {
-            // Unvalid http query param
-            if (!array_key_exists($parameter, $allowedGetParamsKeys)) {
-                return null;
-            }
-
             # TODO: create Validation|Sanitization class to handle the process, with error msg to display ...
             // An array such as page[]=1 is not a value we accept
             if (!is_string($value)) {
@@ -290,7 +294,7 @@ class Paginator
 
         // Get the [query] from the current page url Send
         $parsedUrlArr = parse_url($currentPageUrl);
-        parse_str($parsedUrlArr['query'], $httpQuery);
+        $httpQuery = $this->getAllowedQuery($parsedUrlArr['query']);
 
         $pageNow = $this->getCurrentPage();
         if ($pageNow == 1) {
@@ -321,7 +325,7 @@ class Paginator
 
         // Get the [query] from the current page url Send
         $parsedUrlArr = parse_url($currentPageUrl);
-        parse_str($parsedUrlArr['query'], $httpQuery);
+        $httpQuery = $this->getAllowedQuery($parsedUrlArr['query']);
 
         $pageNow = $this->getCurrentPage();
         if ($pageNow == $this->getTotalPages()) {

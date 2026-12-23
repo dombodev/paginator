@@ -51,6 +51,23 @@ class PaginatorInputTest extends TestCase
         $this->assertSame(1, $this->paginator()->setCurrentPage(self::URL . '&page=-4'));
     }
 
+    public function testUnknownParametersAreIgnoredAndLeftOutOfTheLinks(): void
+    {
+        $url = '/index.php?utm_source=x&dataSource=defaultData&page=2&fbclid[]=y';
+        $paginator = $this->paginator();
+
+        $this->assertSame(2, $paginator->setCurrentPage($url));
+        $this->assertSame(self::URL . '&page=1', $paginator->getPreviousPage($url));
+        $this->assertSame(self::URL . '&page=2', $paginator->getCurrentPage(0, $url, true));
+        $this->assertSame(self::URL . '&page=3', $paginator->getNextPage($url));
+        $this->assertSame(self::URL . '&page=5', $paginator->getNextPage($url, true));
+    }
+
+    public function testUnknownDataSourceIsRejected(): void
+    {
+        $this->assertNull($this->paginator()->setCurrentPage('/index.php?dataSource=other&page=1'));
+    }
+
     public function testUnreachableDatabaseThrowsInsteadOfPrintingAndExiting(): void
     {
         $_ENV = array_merge($_ENV, [
