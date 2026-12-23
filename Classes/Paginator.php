@@ -92,12 +92,12 @@ class Paginator
     }
 
     /**
-     * Get total pages based on the items loaded
+     * Get total pages based on the items loaded; an empty source is one empty page
      * @return int
     */
     public function getTotalPages(): int
     {
-        return (int) ceil($this->getDataSourceDataSize() / $this->items_per_page);
+        return max(1, (int) ceil($this->getDataSourceDataSize() / $this->items_per_page));
     }
 
     /**
