@@ -4,10 +4,10 @@
   <p>One paginator, three data sources. Hand-written PHP, no framework.</p>
 </div>
 
-![The paginator on a desktop screen: page 2 of 8 of the REST API source](public/images/samples/desktop-rest-api.png)
+![The paginator on a desktop screen: page 2 of 8 of the REST API source, sorted by name](public/images/samples/desktop-rest-api.png)
 
 <p align="center">
-  <img src="public/images/samples/phone-database.png" alt="The paginator on a phone: page 2 of 9 of the database source" width="300">
+  <img src="public/images/samples/phone-database.png" alt="The paginator on a phone: the database source searched for outlook, 18 results" width="300">
 </p>
 
 ## What it does
@@ -44,6 +44,17 @@ docker compose up --build
 Open http://localhost:8009/. If the port is taken, change `APP_PORT` in `.env`.
 The REST API source needs internet access.
 
+### Updating an older copy
+
+If every source says "Couldn't load this page", your `.env` is from before `public/`
+became the web root. Set these two values as in `.env.example`, then run
+`docker compose up --build` again:
+
+```
+APP_ASSETS_PATH=
+API_HOME_URL="/api/"
+```
+
 ### Without Docker
 
 You need PHP 8.2+, Composer, MySQL 8 and Apache.
@@ -72,6 +83,7 @@ strategy, the hand-written paginator and the AJAX flow between them.
 In 2026 it was refreshed around the core:
 
 - a new responsive interface with loading, empty and error states;
+- page sizes, search and sort for every source;
 - `public/` as the only web-served directory, and one page of records per request,
   read from the database with `LIMIT` and `OFFSET`;
 - fixes for paging and error-handling bugs;
