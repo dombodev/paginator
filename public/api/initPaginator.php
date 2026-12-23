@@ -19,13 +19,6 @@ if (isset($_POST['ajaxData'], $_POST['ajaxCurrentUrl'], $_POST['ajaxDataSourceTy
         $paginator->setDataSourceData($data);
         $paginator->setCurrentPage($currentPageUrl);
 
-        // Only the records of the requested page are sent; a rejected page has no offset
-        $offset = $paginator->getCurrentPageImageOffset($currentPageUrl);
-        $perPage = (int) $paginator->getTotalRows() * $paginator->getTotalItemsPerRow();
-        $pageData = $offset === null
-            ? []
-            : array_slice($paginator->getDataSourceData(), (int) $offset, $perPage);
-
         $response = [
             'next_page' => $paginator->getNextPage($currentPageUrl, false),
             'last_page' => $paginator->getNextPage($currentPageUrl, true),
@@ -38,9 +31,9 @@ if (isset($_POST['ajaxData'], $_POST['ajaxCurrentUrl'], $_POST['ajaxDataSourceTy
             'total_rows' => $paginator->getTotalRows(),
             'total_items_per_row' => $paginator->getTotalItemsPerRow(),
             'total_items' => $paginator->getDataSourceDataSize(),
-            'current_page_images_offset' => $offset,
+            'current_page_images_offset' => $paginator->getCurrentPageImageOffset($currentPageUrl),
             'dataSource_type' => $paginator->getDataSourceType(),
-            'page_data' => $pageData
+            'page_data' => $paginator->getCurrentPageData()
         ];
 
         echo json_encode($response);

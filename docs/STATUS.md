@@ -14,14 +14,16 @@ The 2026 refresh (`plans/ui-refresh.md`) is finished. Work now follows
 - Links with extra query parameters (`utm_source`, `fbclid`) open normally.
 - An empty source is one empty page, without a link to page -1.
 - The paginator is tested on first, middle, last and single pages.
+- The database source reads one page with `LIMIT`/`OFFSET`, tested against a
+  throwaway MySQL server in `ops/gate.sh`.
 - The old SQL dump and the unused `.phpcs.xml.dist` are gone.
 
 ## Next
 
-- **Step:** decide backlog item 1, paging in SQL.
+- **Step:** pick a feature from the ideas in the backlog; nothing else is open.
 - **Read:** `docs/plans/backlog.md`
-- **Model:** Opus, medium effort.
-- **Opening line:** "Decide item 1 of docs/plans/backlog.md."
+- **Model:** Sonnet, medium effort.
+- **Opening line:** "Plan <idea> from docs/plans/backlog.md."
 
 ## Owner's setup
 

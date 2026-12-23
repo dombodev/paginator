@@ -54,4 +54,19 @@ class PaginatorTest extends TestCase
         $this->assertSame(50, $paginator->getDataSourceDataSize());
         $this->assertSame('Api\DefaultData', $paginator->getDataSourceType());
     }
+
+    public function testGeneratedSourceReturnsOnlyTheRowsOfTheCurrentPage(): void
+    {
+        $paginator = new Paginator(new DataSource('defaultData'));
+        $paginator->setDataSourceData([]);
+
+        $paginator->setCurrentPage('/?dataSource=defaultData&page=1');
+        $this->assertCount(12, $paginator->getCurrentPageData());
+
+        $paginator->setCurrentPage('/?dataSource=defaultData&page=5');
+        $this->assertCount(2, $paginator->getCurrentPageData());
+
+        $paginator->setCurrentPage('/?dataSource=defaultData&page=abc');
+        $this->assertSame([], $paginator->getCurrentPageData());
+    }
 }

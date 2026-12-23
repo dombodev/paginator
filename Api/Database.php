@@ -18,8 +18,6 @@ class Database implements DataInterface
     /** @var array<bool|\PDO> $pdo_options*/
     private array $pdo_options;
 
-    /** @var array<string|mixed> $data */
-    private array $data;
     private int $dataSize;
 
 
@@ -57,43 +55,13 @@ class Database implements DataInterface
     }
 
     /**
-      * Set data || generate default data & trigger to set dataSize
-      * @param array<string|mixed> $data
-      * @return void
+     * Count the records; the rows are read one page at a time by getPage()
+     * @param array<mixed> $data not used, the records come from the database
+     * @return void
      */
     public function setData(array $data = []): void
     {
-        $this->data = $data;
-
-        if (empty($data)) {
-            $this->data = $this->generateDatabaseData();
-        }
-
-        // Set dataSize
-        $this->setDataSize($this->data);
-    }
-
-    /**
-     * Return database data
-     * @return array<string|mixed>
-     */
-    public function getData(): array
-    {
-        return $this->data;
-    }
-
-    /**
-     * Set dataSize
-     * @param array<string|mixed> $data
-     * @return int
-     */
-    public function setDataSize(array $data): int
-    {
-        if (empty($data)) {
-            return $this->dataSize = sizeof($this->getData());
-        }
-
-        return $this->dataSize = sizeof($data);
+        $this->dataSize = (int) $this->connection->query('SELECT COUNT(*) FROM users')->fetchColumn();
     }
 
     /**
@@ -105,16 +73,22 @@ class Database implements DataInterface
         return $this->dataSize;
     }
 
-     /**
-     * Generate default data
-     * @return array<string|mixed>
+    /**
+     * Read the records of one page
+     * @param int $offset
+     * @param int $limit
+     * @return array<mixed>
      */
-    public function generateDatabaseData(): array
+    public function getPage(int $offset, int $limit): array
     {
-        $data = [];
-        $sqlQuery = "SELECT * FROM users";
+        // Without ORDER BY, MySQL may repeat or skip rows between pages
+        $statement = $this->connection->prepare('SELECT * FROM users ORDER BY id LIMIT :limit OFFSET :offset');
+        $statement->bindValue(':limit', $limit, \PDO::PARAM_INT);
+        $statement->bindValue(':offset', $offset, \PDO::PARAM_INT);
+        $statement->execute();
 
-        foreach ($this->connection->query($sqlQuery)->fetchAll() as $row) {
+        $data = [];
+        foreach ($statement->fetchAll() as $row) {
             $row['address'] = json_decode($row['address']);
             $row['avatar'] = $row['avatar']
                 ? $_ENV['APP_ASSETS_PATH'] . '/images/' . $row['avatar']

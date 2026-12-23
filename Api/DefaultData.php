@@ -38,6 +38,17 @@ class DefaultData implements DataInterface
     }
 
     /**
+     * Get the records of one page
+     * @param int $offset
+     * @param int $limit
+     * @return array<mixed>
+     */
+    public function getPage(int $offset, int $limit): array
+    {
+        return array_slice($this->data, $offset, $limit);
+    }
+
+    /**
      * Set the data total size
      * @param array<string|mixed> $data
      * @return void

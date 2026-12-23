@@ -22,7 +22,8 @@ one interface (`Classes/Interfaces/DataInterface.php`):
 | Default | `Api\DefaultData` | Dummy rows generated in PHP |
 
 A panel under the pagination prints what the class returned for the current page.
-The server sends only the records of the requested page (12 at a time).
+The server sends only the records of the requested page (12 at a time), and the
+database source reads only those rows.
 
 **Built with:** PHP 8.2, MySQL, Bootstrap 5, jQuery, Docker.
 
@@ -58,6 +59,7 @@ You need PHP 8.2+, Composer, MySQL 8 and Apache.
 ```
 
 Runs `composer audit`, PHP_CodeSniffer, PHPStan and PHPUnit inside the app image.
+The database tests use a throwaway MySQL container, not the app's database.
 
 ## Original work and the 2026 refresh
 
@@ -67,7 +69,8 @@ strategy, the hand-written paginator and the AJAX flow between them.
 In 2026 it was refreshed around the core:
 
 - a new responsive interface with loading, empty and error states;
-- `public/` as the only web-served directory, and one page of records per request;
+- `public/` as the only web-served directory, and one page of records per request,
+  read from the database with `LIMIT` and `OFFSET`;
 - fixes for paging and error-handling bugs;
 - a Docker setup that starts from a fresh clone, and updated dependencies;
 - randomuser.me in place of a REST API that no longer exists.
