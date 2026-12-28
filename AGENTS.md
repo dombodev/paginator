@@ -64,6 +64,8 @@ touches the development database.
 
 - The app container has no source mount. A code change shows in the browser only
   after `docker compose up --build`.
+- `.env` is not in git, so a renamed or moved setting breaks existing copies: compare
+  it with `.env.example` first when the page loads but every source fails.
 - `_mysql/*.sql` seeds the database only when its volume is first created.
 - `origin` fetches from GitHub and pushes to both GitHub and a GitLab mirror.
   Pull requests are merged on GitHub, so the mirror's `main` falls behind until
